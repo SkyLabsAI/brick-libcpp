@@ -117,13 +117,10 @@ Module Aggregate.
         verify_spec.
         case: (bool_decide_reflect (a = b)) => Hab.
         - go using prim.primR_aggressiveC with smash_delayed_case.
-          by [].
         - go with smash_delayed_case; iIntros "!%".
           + rewrite iff_eqv_both_or_neither; right; split; last by [].
             move => Hzab.
             apply: Hab; by destruct a, b; f_equal.
-          + by rewrite iff_eqv_both_or_neither; right; split => +.
-          + by rewrite iff_eqv_both_or_neither; right; split => +.
       Qed.
       Definition op_eq_B := [LINK] op_eq_ok.
 
@@ -155,6 +152,7 @@ Section with_cpp.
     #[global] Arguments sum !_ / : simpl nomatch.
 
   End defs.
+  #[local] Hint Unfold sum : fast.
 
   Section specs.
     Context `{MOD : test_cpp.source ⊧ σ}.
