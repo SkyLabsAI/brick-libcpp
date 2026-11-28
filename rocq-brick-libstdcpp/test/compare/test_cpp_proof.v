@@ -23,6 +23,11 @@ Import linearity.
 
 #[local] Set Default Goal Selector "!".
 
+(* TODO: typeclass search reaches depth 51 in this file, above the
+   default Typeclasses Fatal Depth of 30 (skylabs.prelude.tactics.base_dbs).
+   Investigate whether a hint recurses per element or loops; then drop this. *)
+#[local] Set Typeclasses Fatal Depth 51.
+
 Section with_cpp.
   Context `{Σ : cpp_logic}.
   Context `{MOD : test_cpp.source ⊧ σ}.

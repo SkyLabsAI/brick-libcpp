@@ -7,6 +7,11 @@ Require Import skylabs.auto.cpp.prelude.spec.
 Require Export skylabs.brick.libstdcpp.compare.pred.
 Require Import skylabs.brick.libstdcpp.compare.inc_compare_cpp.
 
+(* TODO: typeclass search reaches depth 36 in this file, above the
+   default Typeclasses Fatal Depth of 30 (skylabs.prelude.tactics.base_dbs).
+   Investigate whether a hint recurses per element or loops; then drop this. *)
+#[local] Set Typeclasses Fatal Depth 36.
+
 #[local] Open Scope Z_scope.
 
 NES.Begin std.compare.

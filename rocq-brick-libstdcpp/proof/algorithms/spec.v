@@ -16,6 +16,11 @@ Require Export skylabs.brick.libstdcpp.algorithms.inc_algorithms_cpp.
 Require Export skylabs.brick.libstdcpp.algorithms.inc_algorithms_cpp_templates.
 Require Export skylabs.brick.libstdcpp.iterator.spec.
 
+(* TODO: typeclass search reaches depth 43 in this file, above the
+   default Typeclasses Fatal Depth of 30 (skylabs.prelude.tactics.base_dbs).
+   Investigate whether a hint recurses per element or loops; then drop this. *)
+#[local] Set Typeclasses Fatal Depth 43.
+
 Section lists.
 
   Fixpoint list_findZ_from {A} (P : A → Prop) `{!∀ x : A, Decision (P x)} (base : Z) (xs : list A) : option (Z * A) :=

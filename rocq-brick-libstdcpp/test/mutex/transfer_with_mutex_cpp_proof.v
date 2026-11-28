@@ -5,6 +5,11 @@ Require Import skylabs.brick.libstdcpp.test.mutex.transfer_with_mutex_cpp.
 
 Import linearity.
 
+(* TODO: typeclass search reaches depth 31 in this file, above the
+   default Typeclasses Fatal Depth of 30 (skylabs.prelude.tactics.base_dbs).
+   Investigate whether a hint recurses per element or loops; then drop this. *)
+#[local] Set Typeclasses Fatal Depth 31.
+
 (** std::lock_guard<std::recursive_mutex> specs.
     TODO remove this when lock_guard<BasicLockable T> works. *)
 Module transfer_lock_guard.

@@ -11,6 +11,11 @@ Require Import skylabs.brick.libstdcpp.test.vector.test_cpp.
 
 Require Import skylabs.auto.cpp.prelude.test.
 
+(* TODO: typeclass search reaches depth 33 in this file, above the
+   default Typeclasses Fatal Depth of 30 (skylabs.prelude.tactics.base_dbs).
+   Investigate whether a hint recurses per element or loops; then drop this. *)
+#[local] Set Typeclasses Fatal Depth 33.
+
 Module Aggregate.
   Import concepts.
 
