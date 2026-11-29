@@ -156,7 +156,7 @@ Module CustomRecursiveMutexPreds
   Proof. rewrite INTERNAL._at_eq. apply _. Qed.
 
   #[global] Instance I_WeaklyObjective
-      `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ, σ : genv} this g :
+      `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ, !HasStdThreads Σ, σ : genv} this g :
       WeaklyObjective (I this g).
   Proof.
     rewrite /I. apply exists_weakly_objective.

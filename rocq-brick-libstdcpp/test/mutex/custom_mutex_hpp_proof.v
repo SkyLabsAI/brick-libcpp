@@ -194,8 +194,10 @@ Module CustomMutexPreds <: CPP_MUTEX_PREDS.
     WeaklyObjective (p |-> R).
   Proof. rewrite INTERNAL._at_eq. apply _. Qed.
 
-  #[global] Instance locked_WeaklyObjective `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ} {σ : genv}
-      this γ th q : WeaklyObjective (locked this γ th q).
+  #[global] Instance locked_WeaklyObjective
+      `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ, !HasStdThreads Σ} {σ : genv}
+      this γ th q :
+    WeaklyObjective (locked this γ th q).
   Proof. rewrite /locked. apply _. Qed.
 
   Section with_Σ.
