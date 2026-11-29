@@ -89,7 +89,8 @@ Module OwnerTidMutex.
     Exclusive2 (locked this g).
   Proof. intros th1 th2 qt1 qt2. rewrite /locked. apply _. Qed.
   #[global] Instance locked_WeaklyObjective
-      `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ} {σ : genv} this g th qt :
+      `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ, !HasStdThreads Σ} {σ : genv}
+      this g th qt :
     WeaklyObjective (locked this g th qt).
   Proof. rewrite /locked. apply _. Qed.
 

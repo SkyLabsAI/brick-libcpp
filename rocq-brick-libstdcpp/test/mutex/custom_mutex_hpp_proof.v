@@ -189,13 +189,10 @@ Module CustomMutexPreds <: CPP_MUTEX_PREDS.
       this γ : Exclusive2 (locked this γ).
   Proof. intros th1 th2 q1 q2. rewrite /locked. apply observe_2_sep_r. apply _. Qed.
 
-  #[local] Instance at_WeaklyObjective `{Σ : cpp_logic}
-      (p : ptr) (R : Rep) `{!WeaklyObjective (R p)} :
-    WeaklyObjective (p |-> R).
-  Proof. rewrite INTERNAL._at_eq. apply _. Qed.
-
-  #[global] Instance locked_WeaklyObjective `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ} {σ : genv}
-      this γ th q : WeaklyObjective (locked this γ th q).
+  #[global] Instance locked_WeaklyObjective
+      `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ, !HasStdThreads Σ} {σ : genv}
+      this γ th q :
+    WeaklyObjective (locked this γ th q).
   Proof. rewrite /locked. apply _. Qed.
 
   Section with_Σ.
@@ -329,11 +326,6 @@ Module custom_mutex.
 
   Abbreviation N := "MyMutex"%cpp_name.
   #[local] Hint Opaque thread_id_specs.thread_idR : sl_opacity typeclass_instances.
-
-  #[local] Instance at_WeaklyObjective `{Σ : cpp_logic}
-      (p : ptr) (R : Rep) `{!WeaklyObjective (R p)} :
-    WeaklyObjective (p |-> R).
-  Proof. rewrite INTERNAL._at_eq. apply _. Qed.
 
   Abbreviation IR := CustomMutexPreds.R.
 

@@ -1,6 +1,7 @@
 Require Import skylabs.bi.tls_modalities.
+Require Import skylabs.base_logic.tls_modalities.
 Require Import skylabs.auto.cpp.prelude.proof.
-Require Import skylabs.brick.libstdcpp.runtime.pred.
+Require Import skylabs.brick.libstdcpp.runtime.objective.
 Require Import skylabs.brick.libstdcpp.lib.lock_ghost2.
 Export lock_ghost2.mutex_set_G (mutex_set_G).
 Require Import skylabs.brick.libstdcpp.thread.thread_hpp.
@@ -122,11 +123,19 @@ Module thread_id_specs.
     _field "std::thread::id::_M_thread" |-> ulongR q (thread_id_to_Z tid).
   #[only(type_ptr,cfractional,ascfractional,timeless)] derive thread_idR.
 
-  (** Weak objectivity of thread-ID storage, as required by invariant clients. *)
-  #[global] Axiom thread_idR_WeaklyObjective :
-    ∀ `{Σ : cpp_logic, σ : genv} (q : cQp.t) (tid : thread_idT) (p : ptr),
-      WeaklyObjective (thread_idR q tid p).
-  #[global] Existing Instance thread_idR_WeaklyObjective.
+  (** Thread-ID storage is physical memory, local to its process
+      ([runtime.objective]), hence weakly objective, as invariant clients need. *)
+  #[global] Instance thread_idR_local `{Σ : cpp_logic, σ : genv, !HasStdThreads Σ} q tid :
+    LocalWithR procTI (thread_idR q tid).
+  Proof. rewrite thread_idR.unlock. apply _. Qed.
+  #[global] Instance thread_idR_WeaklyObjectiveR
+      `{Σ : cpp_logic, σ : genv, !HasStdThreads Σ} q tid :
+    WeaklyObjectiveR (thread_idR q tid).
+  Proof. apply LocalWithR_procTI_weakly_objectiveR, _. Qed.
+  #[global] Instance thread_idR_WeaklyObjective
+      `{Σ : cpp_logic, σ : genv, !HasStdThreads Σ} q tid (p : ptr) :
+    WeaklyObjective (thread_idR q tid p).
+  Proof. by apply WeaklyObjectiveR_monPred_at, _. Qed.
 
 Section with_cpp.
   Context `{Σ : cpp_logic, σ : genv}.

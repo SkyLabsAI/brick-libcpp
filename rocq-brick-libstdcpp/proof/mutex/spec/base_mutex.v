@@ -78,7 +78,8 @@ Module Type BASE_MUTEX_PREDS.
     Exclusive2 (locked this γ).
 
   #[global] Declare Instance locked_WeaklyObjective
-      `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ} {σ : genv} this γ th q :
+      `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ, !HasStdThreads Σ} {σ : genv}
+      this γ th q :
     WeaklyObjective (locked this γ th q).
 
   Section with_cpp.

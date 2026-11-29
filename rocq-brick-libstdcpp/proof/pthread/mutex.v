@@ -28,8 +28,11 @@ End pthread_errno.
     are specific to the default (NORMAL) pthread mutex type.
 
     [pthread.mutex] below instantiates these contracts for glibc's mutex as
-    trusted library specifications; test/pthread/custom_mutex.hpp proves them
-    for a spinlock implementation. *)
+    trusted library specifications. test/pthread/custom_mutex.hpp proves the
+    lock, unlock and trylock contracts for a spinlock implementation; its
+    lifetime is that of a C++ object, verified against the [std::mutex]
+    constructor and destructor contracts rather than [init_spec] and
+    [destroy_spec]. *)
 Module pthread_mutex_spec (Preds : BASE_MUTEX_PREDS).
   Include base_mutex_spec Preds.
 
@@ -162,9 +165,11 @@ Module MutexPreds <: BASE_MUTEX_PREDS.
       R g q P = mutexR (fun _ => type_ptrR "pthread_mutex_t") raw g q P.
     Proof. reflexivity. Qed.
 
+    (** Stated with [cpp_ty] unfolded, which still matches [BASE_MUTEX_PREDS]:
+        [go] rejects the transparent [cpp_ty] in [type_ptr] goals. *)
     #[global] Instance R_type_ptr {HAS_THREADS : HasStdThreads Σ} {σ : genv} g q P :
-      Observe (type_ptrR cpp_ty) (R g q P).
-    Proof. rewrite /R /cpp_ty. apply _. Qed.
+      Observe (type_ptrR "pthread_mutex_t") (R g q P).
+    Proof. rewrite /R. apply _. Qed.
     #[global] Instance R_learnable {HAS_THREADS : HasStdThreads Σ} {σ : genv} :
       Cbn (Learn (learn_eq ==> any ==> learn_eq ==> learn_hints.fin) R).
     Proof. solve_learnable. Qed.
@@ -197,11 +202,6 @@ Module mutex.
   Abbreviation EBUSY := pthread_errno.EBUSY (only parsing).
 
   Module Spec := pthread_mutex_spec MutexPreds.
-
-  #[global] Instance R_pthread_type_ptr
-      `{Σ : cpp_logic, σ : genv, !mutex_set_G Σ, !G Σ, !HasStdThreads Σ} g q P :
-    Observe (type_ptrR "pthread_mutex_t") (R g q P).
-  Proof. apply R_type_ptr. Qed.
 
   (** A full lifetime token excludes an owner, which has deposited a positive
       share. Destruction also needs the full R share: that additionally rules

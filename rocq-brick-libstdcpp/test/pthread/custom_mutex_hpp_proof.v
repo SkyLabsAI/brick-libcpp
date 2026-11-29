@@ -25,11 +25,6 @@ Module CustomPthreadMutexPreds <: BASE_MUTEX_PREDS.
   Definition lockR `{Σ : cpp_logic, σ : genv} (this : ptr) (b : bool) : mpred :=
     this ,, _field "my_mutex_t::m_lock" |-> atomic.R "int" 1$m (if b then 1 else 0)%Z.
 
-  #[local] Instance at_WeaklyObjective `{Σ : cpp_logic}
-      (p : ptr) (R : Rep) `{!WeaklyObjective (R p)} :
-    WeaklyObjective (p |-> R).
-  Proof. rewrite INTERNAL._at_eq. apply _. Qed.
-
   #[global] Instance lockR_WeaklyObjective `{Σ : cpp_logic, σ : genv} this b :
     WeaklyObjective (lockR this b).
   Proof. rewrite /lockR. apply _. Qed.
