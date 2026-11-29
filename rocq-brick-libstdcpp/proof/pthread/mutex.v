@@ -28,8 +28,11 @@ End pthread_errno.
     are specific to the default (NORMAL) pthread mutex type.
 
     [pthread.mutex] below instantiates these contracts for glibc's mutex as
-    trusted library specifications; test/pthread/custom_mutex.hpp proves them
-    for a spinlock implementation. *)
+    trusted library specifications. test/pthread/custom_mutex.hpp proves the
+    lock, unlock and trylock contracts for a spinlock implementation; its
+    lifetime is that of a C++ object, verified against the [std::mutex]
+    constructor and destructor contracts rather than [init_spec] and
+    [destroy_spec]. *)
 Module pthread_mutex_spec (Preds : BASE_MUTEX_PREDS).
   Include base_mutex_spec Preds.
 
