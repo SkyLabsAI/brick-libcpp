@@ -150,11 +150,6 @@ Module CustomRecursiveMutexPreds
       Timeless (not_locked this g qt th).
   Proof. rewrite /not_locked. apply _. Qed.
 
-  #[local] Instance at_WeaklyObjective `{Σ : cpp_logic}
-      (p : ptr) (R : Rep) `{!WeaklyObjective (R p)} :
-      WeaklyObjective (p |-> R).
-  Proof. rewrite INTERNAL._at_eq. apply _. Qed.
-
   #[global] Instance I_WeaklyObjective
       `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ, !HasStdThreads Σ, σ : genv} this g :
       WeaklyObjective (I this g).
