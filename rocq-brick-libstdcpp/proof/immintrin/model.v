@@ -106,6 +106,29 @@ Definition avx2_extracti128_si256 (v : list N) (imm : Z) : list N :=
 Definition avx2_set_m128i (hi lo : list N) : list N :=
   lo ++ hi.
 
+Definition i64_le_bytes (e : Z) : list N :=
+  let u := Z.to_N (Z.modulo e (2 ^ 64)%Z) in
+  [ N.land u 255%N;
+    N.land (N.shiftr u 8) 255%N;
+    N.land (N.shiftr u 16) 255%N;
+    N.land (N.shiftr u 24) 255%N;
+    N.land (N.shiftr u 32) 255%N;
+    N.land (N.shiftr u 40) 255%N;
+    N.land (N.shiftr u 48) 255%N;
+    N.land (N.shiftr u 56) 255%N ].
+
+(** 256-bit vector constructor from four 64-bit integers in reverse order
+    ([_mm256_setr_epi64x]): [e0] occupies bytes 0..7, [e1] bytes 8..15,
+    [e2] bytes 16..23, and [e3] bytes 24..31 in little-endian two's complement. *)
+Definition avx2_setr_epi64x (e0 e1 e2 e3 : Z) : list N :=
+  i64_le_bytes e0 ++ i64_le_bytes e1 ++ i64_le_bytes e2 ++ i64_le_bytes e3.
+
+(** Cross-lane 64-bit quadword permute ([vpermq] / [_mm256_permute4x64_epi64]):
+    each output 8-byte lane [k] (0..3) selects input lane [(imm / 4^k) mod 4]. *)
+Definition avx2_permute4x64_epi64 (v : list N) (imm : Z) : list N :=
+  let lane (sel : Z) := take 8 (drop (8 * Z.to_nat (Z.modulo sel 4%Z)) v) in
+  lane imm ++ lane (Z.div imm 4%Z) ++ lane (Z.div imm 16%Z) ++ lane (Z.div imm 64%Z).
+
 Fixpoint movemask_bytes (bs : list N) : N :=
   match bs with
   | [] => 0%N
@@ -658,7 +681,62 @@ Proof.
     repeat case_bool_decide; try reflexivity; lia.
 Qed.
 
+#[local] Lemma N_land_255_lt (x : N) : (N.land x 255 < 256)%N.
+Proof.
+  change 255%N with (N.ones 8).
+  rewrite N.land_ones.
+  apply N.mod_lt. lia.
+Qed.
+
+Lemma i64_le_bytes_length (e : Z) : length (i64_le_bytes e) = 8%nat.
+Proof. reflexivity. Qed.
+
+Lemma i64_le_bytes_bounds (e : Z) :
+  List.Forall (fun b => (b < 256)%N) (i64_le_bytes e).
+Proof.
+  unfold i64_le_bytes.
+  repeat constructor; apply N_land_255_lt.
+Qed.
+
+Lemma vec256_wf_setr_epi64x (e0 e1 e2 e3 : Z) :
+  vec256_wf (avx2_setr_epi64x e0 e1 e2 e3).
+Proof.
+  unfold avx2_setr_epi64x. split.
+  - rewrite !length_app !i64_le_bytes_length. reflexivity.
+  - repeat (apply Forall_app; split; [apply i64_le_bytes_bounds |]).
+    apply i64_le_bytes_bounds.
+Qed.
+
+Lemma vec256_wf_permute4x64_epi64 (v : list N) (imm : Z) :
+  vec256_wf v ->
+  vec256_wf (avx2_permute4x64_epi64 v imm).
+Proof.
+  intros [Hlen Hbounds].
+  unfold avx2_permute4x64_epi64.
+  have Hsel : forall z, (Z.to_nat (Z.modulo z 4%Z) < 4)%nat.
+  { intros z. pose proof (Z.mod_pos_bound z 4%Z ltac:(lia)). lia. }
+  split.
+  - rewrite !length_app !length_take !length_drop Hlen.
+    pose proof (Hsel imm); pose proof (Hsel (Z.div imm 4%Z));
+      pose proof (Hsel (Z.div imm 16%Z)); pose proof (Hsel (Z.div imm 64%Z)).
+    lia.
+  - repeat (apply Forall_app; split; [apply Forall_take_gen, Forall_drop_gen; exact Hbounds |]).
+    apply Forall_take_gen, Forall_drop_gen; exact Hbounds.
+Qed.
+
+Lemma avx2_permute4x64_epi64_27 (v : list N) :
+  avx2_permute4x64_epi64 v 27%Z =
+  take 8 (drop 24 v) ++ take 8 (drop 16 v) ++ take 8 (drop 8 v) ++ take 8 v.
+Proof. reflexivity. Qed.
+
 Succeed Example ex_movemask_set1_high :
   avx2_movemask_epi8 (avx2_set1_epi8 0x80) = 0xffffffff%N := eq_refl.
 Succeed Example ex_movemask_set1_low :
   avx2_movemask_epi8 (avx2_set1_epi8 0x7f) = 0%N := eq_refl.
+Succeed Example ex_permute4x64_27 :
+  avx2_permute4x64_epi64 (N.of_nat <$> seq 0 32) 27%Z =
+  (N.of_nat <$> (seq 24 8 ++ seq 16 8 ++ seq 8 8 ++ seq 0 8)) := eq_refl.
+Succeed Example ex_setr_epi64x_push32 :
+  avx2_setr_epi64x 0x0001020304050607%Z 0x08090a0b0c0d0e0f%Z 0x0001020304050607%Z 0x08090a0b0c0d0e0f%Z =
+  [7; 6; 5; 4; 3; 2; 1; 0; 15; 14; 13; 12; 11; 10; 9; 8;
+   7; 6; 5; 4; 3; 2; 1; 0; 15; 14; 13; 12; 11; 10; 9; 8]%N := eq_refl.

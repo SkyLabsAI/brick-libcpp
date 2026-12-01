@@ -55,3 +55,15 @@ __attribute__((target("avx2")))
 __m128i extract_hi_128(__m256i const v) {
     return _mm256_extracti128_si256(v, 1);
 }
+
+__attribute__((target("avx2")))
+__m256i bswap_256(__m256i v) {
+    v = _mm256_permute4x64_epi64(v, 27);
+    return _mm256_shuffle_epi8(
+        v,
+        _mm256_setr_epi64x(
+            0x0001020304050607LL,
+            0x08090a0b0c0d0e0fLL,
+            0x0001020304050607LL,
+            0x08090a0b0c0d0e0fLL));
+}
