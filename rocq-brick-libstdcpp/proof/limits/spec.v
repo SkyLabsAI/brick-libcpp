@@ -28,7 +28,7 @@ NES.Begin std.numeric_limits.
     (** <<static constexpr T min() noexcept;>> -- the least finite value of [T]. *)
     Definition min :=
       specify.template.func (Nscoped (N ty) (Nid "min")) [] ty [] $
-        \post[Vint (int_rank.min_val sz sgn)] emp.
+        \post[Vint (int_rank.min_val info sz sgn)] emp.
     #[global] Hint Opaque min : sl_opacity.
     #[global] Arguments min : simpl never.
     Definition SpecFor_min := RegisterSpec min.
@@ -37,7 +37,7 @@ NES.Begin std.numeric_limits.
     (** <<static constexpr T max() noexcept;>> -- the greatest finite value of [T]. *)
     Definition max :=
       specify.template.func (Nscoped (N ty) (Nid "max")) [] ty [] $
-        \post[Vint (int_rank.max_val sz sgn)] emp.
+        \post[Vint (int_rank.max_val info sz sgn)] emp.
     #[global] Hint Opaque max : sl_opacity.
     #[global] Arguments max : simpl never.
     Definition SpecFor_max := RegisterSpec max.

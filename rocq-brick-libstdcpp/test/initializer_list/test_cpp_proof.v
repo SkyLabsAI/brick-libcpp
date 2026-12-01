@@ -33,7 +33,7 @@ Import linearity.
 sl.lock
 Definition BoxedR `{Σ : cpp_logic, σ : genv} (q : cQp.t) (n : N) : Rep :=
   structR "Boxed" q **
-  _field "Boxed::n" |-> primR Tsize_t q (Vn n).
+  _field "Boxed::n" |-> primR (abi.size_t_type info) q (Vn n).
 #[only(cfracsplittable,type_ptr,lazy_unfold(global))] derive BoxedR.
 
 Section with_cpp.

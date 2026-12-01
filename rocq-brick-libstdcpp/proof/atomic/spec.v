@@ -334,45 +334,45 @@ Module atomic_specs (Import atomic : ATOMIC_PREDS).
 
   (* Overflow on atomic integers is _defined_ behavior; reuse [atomic_eval] as
   functional model. *)
-  #[global] Instance num_plusplus {sz sgn} :
+  Definition num_plusplus {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     UnOp (Tnum sz sgn) Z OOPlusPlus :=
   {| atomic_un_op := Reduce atomic_eval sz sgn Z.add 1 |}.
 
-  #[global] Instance num_minusminus {sz sgn} :
+  Definition num_minusminus {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     UnOp (Tnum sz sgn) Z OOMinusMinus :=
   {| atomic_un_op := Reduce atomic_eval sz sgn Z.add (-1) |}.
 
-  #[global] Instance num_add {sz sgn} :
+  Definition num_add {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     BinOp (Tnum sz sgn) (Tnum sz sgn) Z Z OOPlusEqual "fetch_add" :=
   {| atomic_bin_op := Reduce atomic_eval sz sgn Z.add |}.
   (* TODO character types? *)
 
   (** TODO fix overflow handling. *)
-  #[global] Instance num_sub {sz sgn} :
+  Definition num_sub {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     BinOp (Tnum sz sgn) (Tnum sz sgn) Z Z OOMinusEqual "fetch_sub" :=
   {| atomic_bin_op := Reduce atomic_eval sz sgn Z.sub |}.
 
-  #[global] Instance num_bor {sz sgn} :
+  Definition num_bor {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     BinOp (Tnum sz sgn) (Tnum sz sgn) Z Z OOPipeEqual "fetch_or" :=
   {| atomic_bin_op := Reduce atomic_eval sz sgn Z.lor |}.
 
-  #[global] Instance num_band {sz sgn} :
+  Definition num_band {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     BinOp (Tnum sz sgn) (Tnum sz sgn) Z Z OOAmpEqual "fetch_and" :=
   {| atomic_bin_op := Reduce atomic_eval sz sgn Z.land |}.
 
-  #[global] Instance num_bxor {sz sgn} :
+  Definition num_bxor {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     BinOp (Tnum sz sgn) (Tnum sz sgn) Z Z OOCaretEqual "fetch_xor" :=
   {| atomic_bin_op := Reduce atomic_eval sz sgn Z.lxor |}.
 
   (* TODO character types? *)
 
 
-  #[global] Instance ptr_add {σ : genv} {ty} :
-    BinOp (Tptr ty) Tptrdiff_t ptr Z OOPlusEqual "fetch_add" :=
+  #[global] Instance ptr_add {σ : genv} {ty} {info} {HA : GenvAbi σ info} :
+    BinOp (Tptr ty) (abi.ptrdiff_t_type info) ptr Z OOPlusEqual "fetch_add" :=
   {| atomic_bin_op (p : ptr) b := p .[ ty ! b ] |}.
 
-  #[global] Instance ptr_sub {σ : genv} {ty} :
-    BinOp (Tptr ty) Tptrdiff_t ptr Z OOMinusEqual "fetch_sub" :=
+  #[global] Instance ptr_sub {σ : genv} {ty} {info} {HA : GenvAbi σ info} :
+    BinOp (Tptr ty) (abi.ptrdiff_t_type info) ptr Z OOMinusEqual "fetch_sub" :=
   {| atomic_bin_op (p : ptr) b := p .[ ty ! -b ] |}.
 
 End atomic_specs.
