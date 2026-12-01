@@ -184,6 +184,7 @@ Local Opaque
   vec256_wf
   avx2_set1_epi8 avx2_cmpeq_epi8 avx2_sub_epi8 avx2_cmpgt_epi8
   avx2_or_si256 avx2_movemask_epi8
+  avx2_shuffle_epi8 avx2_setr_epi64x avx2_permute4x64_epi64
   control_mask_of_chunk32
   chunk32 control_masks_of_bytes.
 
@@ -427,19 +428,36 @@ Section with_cpp.
     go.
   Qed.
 
+  cpp.spec "bswap_256(__m256i)" as bswap_256_spec with (
+    \arg{v : list N} "v" (Vvec v)
+    \require vec256_wf v
+    \post[Vvec (avx2_shuffle_epi8 (avx2_permute4x64_epi64 v 27%Z)
+                  (avx2_setr_epi64x 0x0001020304050607%Z 0x08090a0b0c0d0e0f%Z
+                     0x0001020304050607%Z 0x08090a0b0c0d0e0f%Z))] emp).
+
+  Theorem bswap_256_ok :
+    builtin_ia32_permdi256_spec ** mm256_setr_epi64x_spec ** mm256_shuffle_epi8_spec
+    |-- verify[source] bswap_256_spec.
+  Proof using MOD.
+    verify_spec.
+    go.
+  Qed.
+
   Definition eq_bytes_ok_B := [LINK] eq_bytes_ok.
   Definition match_byte_mask_32_ok_B := [LINK] match_byte_mask_32_ok.
   Definition range_0x60_0x7f_bytes_ok_B := [LINK] range_0x60_0x7f_bytes_ok.
   Definition control_mask_32_ok_B := [LINK] control_mask_32_ok.
   Definition scan_control_masks_ok_B := [LINK] scan_control_masks_ok.
   Definition extract_hi_128_ok_B := [LINK] extract_hi_128_ok.
+  Definition bswap_256_ok_B := [LINK] bswap_256_ok.
   #[local] Hint Resolve
     eq_bytes_ok_B
     match_byte_mask_32_ok_B
     range_0x60_0x7f_bytes_ok_B
     control_mask_32_ok_B
     scan_control_masks_ok_B
-    extract_hi_128_ok_B : sl_opacity.
+    extract_hi_128_ok_B
+    bswap_256_ok_B : sl_opacity.
 
   Theorem immintrin_test_specs_ok :
     denoteModule source **
@@ -450,13 +468,17 @@ Section with_cpp.
     mm256_cmpgt_epi8_spec **
     mm256_or_si256_spec **
     mm256_movemask_epi8_spec **
-    builtin_ia32_extract128i256_spec
+    mm256_shuffle_epi8_spec **
+    mm256_setr_epi64x_spec **
+    builtin_ia32_extract128i256_spec **
+    builtin_ia32_permdi256_spec
     |-- eq_bytes_spec **
         match_byte_mask_32_spec **
         range_0x60_0x7f_bytes_spec **
         control_mask_32_spec **
         scan_control_masks_spec **
-        extract_hi_128_spec.
+        extract_hi_128_spec **
+        bswap_256_spec.
   Proof using MOD.
     go.
   Qed.

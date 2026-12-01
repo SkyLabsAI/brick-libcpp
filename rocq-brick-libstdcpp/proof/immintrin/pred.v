@@ -140,10 +140,15 @@ End with_cpp.
   vec128_wf_castsi256_si128
   vec128_wf_extracti128_si256
   vec256_wf_set_m128i
+  vec256_wf_setr_epi64x
+  vec256_wf_permute4x64_epi64
   avx2_movemask_epi8_bound
   vec128_has_type_prop
   vec256_has_type_prop
   to_signed_W32_has_type_prop : pure sl_opacity has_type_prop.
+#[global] Hint Opaque
+  avx2_setr_epi64x
+  avx2_permute4x64_epi64 : sl_opacity.
 #[global] Hint Resolve
   has_type_ptr_m256i_u_B
   has_type_ptr_const_m256i_u_B : sl_opacity.

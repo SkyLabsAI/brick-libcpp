@@ -225,6 +225,13 @@ Section with_cpp.
     \require vec128_wf lo
     \post[Vvec (avx2_set_m128i hi lo)] emp).
 
+  cpp.spec "_mm256_setr_epi64x(long long, long long, long long, long long)" as mm256_setr_epi64x_spec with (
+    \arg{e0 : Z} "__a" (Vint e0)
+    \arg{e1 : Z} "__b" (Vint e1)
+    \arg{e2 : Z} "__c" (Vint e2)
+    \arg{e3 : Z} "__d" (Vint e3)
+    \post[Vvec (avx2_setr_epi64x e0 e1 e2 e3)] emp).
+
   cpp.spec "_mm256_movemask_epi8(__m256i)" as mm256_movemask_epi8_spec with (
     \arg{a : list N} "__a" (Vvec a)
     \require vec256_wf a
@@ -233,7 +240,8 @@ Section with_cpp.
 End with_cpp.
 
 (** [_mm256_extracti128_si256(v, imm)] expands as a macro to the compiler builtin
-    [__builtin_ia32_extract128i256]. *)
+    [__builtin_ia32_extract128i256], and [_mm256_permute4x64_epi64(v, imm)]
+    expands to [__builtin_ia32_permdi256]. *)
 Section with_extract_builtin.
   Context `{Σ : cpp_logic, σ : genv}.
 
@@ -259,5 +267,30 @@ Section with_extract_builtin.
         (Ecast (Cbuiltin2fun (Tptr ty))
                (Eglobal (Nglobal (Nid "__builtin_ia32_extract128i256")) ty))
         es).
+
+  Definition builtin_ia32_permdi256_spec : mpred :=
+    specify.exact.func (Nglobal (Nid "__builtin_ia32_permdi256"))
+      Tm256i [Tm256i; Tint] (
+      \arg{v : list N} "v" (Vvec v)
+      \arg{imm : Z} "imm" (Vint imm)
+      \require vec256_wf v
+      \post[Vvec (avx2_permute4x64_epi64 v imm)] emp).
+  #[global] Hint Opaque builtin_ia32_permdi256_spec : sl_opacity.
+  #[global] Arguments builtin_ia32_permdi256_spec : simpl never.
+  Definition SpecFor_builtin_ia32_permdi256 :=
+    RegisterSpec builtin_ia32_permdi256_spec.
+  #[global] Existing Instance SpecFor_builtin_ia32_permdi256.
+
+  (** Route calls to [__builtin_ia32_permdi256] through standard
+      [wp_operand_call_invoke] (discharging via [SpecFor_builtin_ia32_permdi256])
+      before [auto-cpp]'s generic [wp_operand_builtin_call_B | 100] hint. *)
+  Definition wp_operand_call_ia32_permdi256_B :=
+    [BWD] (fun tu ρ ty es =>
+      @wp_operand_call_invoke _ _ Σ σ tu ρ
+        (Ecast (Cbuiltin2fun (Tptr ty))
+               (Eglobal (Nglobal (Nid "__builtin_ia32_permdi256")) ty))
+        es).
 End with_extract_builtin.
-#[global] Hint Resolve wp_operand_call_ia32_extract128i256_B | 50 : db_skylabs_wp.
+#[global] Hint Resolve
+  wp_operand_call_ia32_extract128i256_B
+  wp_operand_call_ia32_permdi256_B | 50 : db_skylabs_wp.
