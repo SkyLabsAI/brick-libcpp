@@ -76,6 +76,9 @@ Section with_cpp.
     { intros K. rewrite /wp_call_initialize_val /=.
       iIntros "HK". iApply wp_operand_cast_integral. iApply wp_operand_int.
       iSplit; first by iPureIntro.
+      (* [std::align_val_t] has a fixed underlying type, so there is no range
+         check ([enum_conv_ok]). *)
+      iSplit; first (iPureIntro; vm_compute; exact I).
       iExists (Vn al). iFrame "HK". iPureIntro.
       rewrite /conv_int /=. split; first done.
       have := type.has_int_type_RL _ _ _ Hv2.
