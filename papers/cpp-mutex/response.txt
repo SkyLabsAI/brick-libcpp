@@ -1,0 +1,20 @@
+Thank you for your feedback. We would like to clarify a few points:
+
+Reviewer A mentions that RustBelt also uses thread-specific predicates, and questions whether tid is really nontransferable. The RustBelt question is subtler than it seems at first (and subtler than the RustBelt paper makes clear): RustBelt's underlying program logic does not have thread-specific predicates, but the layer of types built on top of it does. This means that RustBelt's reasoning about what can and can't be transferred between threads is done entirely outside the program logic. Our approach is much more similar to that of iGPS, where logical predicates are implicitly parameterized by something other than program state (views in iGPS, thread ID in BRiCk) and an in-logic objectivity modality determines what resources can be transferred. We mentioned this idea of objectivity (and the fact that every BRiCk assertion is a monotonic predicate) in Section 2.2, but neglected to mention in Section 3 that the resources P in thread creation and lock invariants must always be objective (and so tid(t) can never be transferred). Monotonic predicates and objectivity are well studied and not a contribution of our work; our contribution is the not_locked/locked predicates, which rely on some the existence of a mechanism for thread-specific predicates (and prior work demonstrates that monotonic predicates and objectivity suffice for this). Operationally, the monotonic index (i.e., thread ID) is just another feature of the program state, making the get_id spec (essentially, {tid(t)} get_id() {v. v = t}) easy to implement; the hard work is in justifying the rules that allow resource transfer between threads, which is where the assumption of objectivity is required.
+
+Reviewer B noted that our specs do not rule out a thread terminating while holding a mutex. This is true, and an oversight in our reading of the standard! Fortunately, it is also easy to fix: the postcondition of the function f in the thread creation rule should be $$\{\mathsf{mutex\_perm}_t{\top} * Q\}$$, requiring the thread to unregister from all mutexes before returning.
+
+Other comments:
+
+Reviewer A:
+> Perhaps you should generalize the mutex_perm predicate to be more independent from the notion of mutexes?
+
+The footnote on line 488 addresses exactly this; despite the name, there is nothing about mutex_perm that is specific to mutexes, and it can be reused for other libraries.
+
+> alternative approach...
+
+Reviewer B:
+
+> What are the key advantages of the proposed lock specifications over those in [1] and [8]?
+
+[1] and [8] restrict lock invariants to ownership of points-to predicates, while we allow arbitrary impredicative invariants and ghost state. This is useful because... [1] and [8] are also much less modular, requiring any function that creates a lock to have full ownership of that thread's lockset and to do explicit inequality reasoning to show that a lock being acquired is not already held. An example of a program that we can verify that they can't is ...
