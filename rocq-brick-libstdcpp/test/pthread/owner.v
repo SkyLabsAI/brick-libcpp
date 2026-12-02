@@ -68,7 +68,7 @@ Section with_cpp.
   Proof. verify_spec; go. Qed.
 
   Lemma owner_is_self_ok : verify[source] owner_is_self_spec.
-  Proof. verify_spec; go. iPureIntro. rewrite bool_decide_true; done. Qed.
+  Proof. verify_spec; go. Qed.
 
   Lemma resume_ok : verify[source] resume_spec.
   Proof. verify_spec; go. Qed.

@@ -91,7 +91,7 @@ Section with_cpp.
   Proof. verify_spec; go. Qed.
 
   Lemma self_equal_ok : verify[source] self_equal_spec.
-  Proof. verify_spec; go. iPureIntro. rewrite bool_decide_true; done. Qed.
+  Proof. verify_spec; go. Qed.
 
   Section linux_runtime.
     Definition nonzero_self := RegisterSpec pthread.self_nonzero_spec.
@@ -103,6 +103,6 @@ Section with_cpp.
       \post[Vbool false] emp).
 
     Lemma self_is_zero_ok : verify[source] self_is_zero_spec.
-    Proof. verify_spec; go. iPureIntro. rewrite bool_decide_false; lia. Qed.
+    Proof. verify_spec; go. Qed.
   End linux_runtime.
 End with_cpp.
