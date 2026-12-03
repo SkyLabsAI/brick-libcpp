@@ -238,6 +238,30 @@ NES.Begin std.
         structR (N_base const ty alloc_ty) q.
       #[only(type_ptr,ascfractional)] derive R_base.
 
+      (** A function that returns an iterator by value can return it in a
+          temporary ([class.temporary]/3). [R_base] does not refer to the
+          address of the iterator, so the copy is described by the same
+          [R_base]. The premises are computed from the translation unit. *)
+      #[global] Instance R_base_relocatable `{Σ : cpp_logic, σ : genv}
+          const ty alloc_ty q basep i s
+          (Hs : glob_def σ (N_base const ty alloc_ty) = Some (Gstruct s))
+          (Hv : has_vtable s = false)
+          (Hsl : struct_slots (N_base const ty alloc_ty) s q =
+                 [(_field (N_base const ty alloc_ty .:: Nid "_M_current"), q, Tptr ty)])
+          (Hq : cQp.frac q = 1%Qp) :
+        Relocatable (R_base const ty alloc_ty q basep i) (T_base const ty alloc_ty).
+      Proof.
+        intros src dst. rewrite R_base.unlock !_at_sep !_at_offsetR.
+        destruct q as [c f]; simpl in Hq; subst f.
+        iIntros "[F S]".
+        iDestruct (primR_relocate _ (dst ,, _field (N_base const ty alloc_ty .:: Nid "_M_current"))
+                     with "F") as "[F W]".
+        iExists c, (OVagg [OVscalar (Vptr (basep .[ ty ! i ]))]).
+        rewrite (valR_struct _ s) // Hsl /= !_at_sep !_at_offsetR
+          (valR_scalar _ (Tptr ty) (Tptr ty)) // !_at_emp.
+        iFrame "S F". iIntros "((D & _) & $)". by iApply "W".
+      Qed.
+
       #[global] Abbreviation N_alloc ty alloc_ty       := (N_base false ty alloc_ty).
       #[global] Abbreviation N_alloc_const ty alloc_ty := (N_base true ty alloc_ty).
       #[global] Abbreviation T_alloc ty alloc_ty       := (T_base false ty alloc_ty).
