@@ -5,36 +5,13 @@
  (name skylabs.brick.libstdcpp.test) ; logical path of this library
  (generate_project_file)
  (theories
-  Stdlib
-  stdpp
-  skylabs.upoly
-  elpi
-  elpi_elpi
-  elpi.apps.locker
-  elpi.apps.NES
-  Lens
-  Lens.Elpi
-  Ltac2
-  skylabs.ltac2.extra
-  skylabs.prelude
-  iris
-  skylabs.iris.extra
-  Equations
-  Equations.Prop
-  Equations.Type
-  skylabs.lang.cpp
-  skylabs.lang.cpp.parser.plugin
-  skylabs.ltac2.logger
-  skylabs.auto.core
-  skylabs.elpi.extra
-  skylabs.elpi.cpp
-  skylabs
-  tactic_classes
-  skylabs.brick.libstdcpp
-  ; transitive dependencies
-  Flocq elpi.apps.NES.elpi elpi.apps.derive elpi.apps.derive.elpi
-  elpi.apps.locker.elpi skylabs.plib skylabs.simp
- ))
+  rocq-stdlib
+  rocq-iris
+  rocq-skylabs-iris
+  rocq-skylabs-brick
+  rocq-skylabs-brick-cpp-prog
+  rocq-skylabs-auto-cpp
+  rocq-brick-libstdcpp))
 (include dune.inc)
 
 ; Check the glibc ABI assumptions of the pthread mutex proof clients.
