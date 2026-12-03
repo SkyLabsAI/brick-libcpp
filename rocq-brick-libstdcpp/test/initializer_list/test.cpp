@@ -31,6 +31,26 @@ use_first() {
     return il_first({7, 8, 9});
 }
 
+/** Reads the first element of two lists. */
+int
+il_first2(std::initializer_list<int> l1, std::initializer_list<int> l2) {
+    return *l1.begin() + *l2.begin();
+}
+
+/** Two backing arrays with the same constant values in one full-expression.
+    GCC 14 at <<-O2>> gives them the same address, so the program gets only a
+    fraction of each ([wp_init_initlist_std_scalar] in BRiCk). */
+int
+use_two() {
+    return il_first2({1, 2, 3}, {1, 2, 3});
+}
+
+/** A backing array with runtime values. It uses the same rule. */
+int
+use_runtime(int x) {
+    return il_first({x, 2});
+}
+
 /** A class with an <<initializer_list>> constructor. This is the other way a
     braced-init-list reaches [Einitlist_std]: as the argument of a constructor
     rather than of a function. The body is deliberately trivial -- what is under
