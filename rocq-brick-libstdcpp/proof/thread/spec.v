@@ -64,7 +64,7 @@ Section with_cpp.
           (* FIXME is the usage of this wp_fptr correct? *)
           wp_fptr entry_type f []
               (* f returns void so Q does not depend on return value *)
-              (fun _ => Q)))
+              (fun _ => MutexSets.my_mutexes child (coPset.CoPset ⊤) ** Q)))
      \post Exists child,
        [| child <> parent |] ** this |-> R (Some (child, Q))).
 
