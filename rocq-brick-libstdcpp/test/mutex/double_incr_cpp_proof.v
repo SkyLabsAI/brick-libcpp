@@ -93,14 +93,14 @@ Section with_cpp.
       MutexSets.my_mutexes child (coPset.CoPset ⊤) -*
       wp_fptr thread.spec.entry_type
         (_global "double_incr()") []
-        (fun _ => double_incr_protocol.done γ (_global "x")).
+        (fun _ => MutexSets.my_mutexes child (coPset.CoPset ⊤) ** double_incr_protocol.done γ (_global "x")).
   Proof using Type worker_spec_objective even_weakly_objective
     shared_mutex_objective shared_token_objective.
     iIntros "[#Hcode Hstart]" (child) "Hset".
     rewrite (objective_with_intro_exactly_at threadTI
       (wp_fptr thread.spec.entry_type
         (_global "double_incr()") []
-        (fun _ => double_incr_protocol.done γ (_global "x"))) child).
+        (fun _ => MutexSets.my_mutexes child (coPset.CoPset ⊤) ** double_incr_protocol.done γ (_global "x"))) child).
     iDestruct (monPred_atleast_exactly_at threadTI child) as "HT".
     iModIntro.
     iDestruct "Hstart" as "(Hm & Htoken & Hfrac)".
@@ -116,7 +116,9 @@ Section with_cpp.
     iExists g, ((1 / 2)$m)%cQp, γ, child, ((1 / 2)$m)%cQp.
     iSplitR; first done. iFrame.
     iFrame "HT".
-    iIntros "[HR [HNL HD]]" (v) "HV". iExact "HD".
+    iIntros "[HR [HNL HD]]" (v) "HV". iFrame.
+    rewrite /mutex.not_locked. iDestruct "HNL" as "[Htoken Hname]".
+    by iApply (MutexSets.my_mutexes_join_mutex_name with "[$Hrest $Hname]").
   Qed.
 
   #[local] Hint Opaque worker_start thread.spec.spawned_threads_inv : sl_opacity.
