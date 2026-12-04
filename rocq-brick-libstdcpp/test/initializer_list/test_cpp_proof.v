@@ -67,6 +67,25 @@ Section with_cpp.
     cpp.spec "use_first()" as use_first_spec with
       (\post[Vint 7] emp).
 
+    (** Each list can come with its own fraction of its payload. The two
+        backing arrays can have the same address, so the fractions must not be
+        full. *)
+    cpp.spec "il_first2(std::initializer_list<int>, std::initializer_list<int>)"
+      as il_first2_spec with
+      (\arg{lp1} "l1" (Vptr lp1)
+       \arg{lp2} "l2" (Vptr lp2)
+       \prepost{q1 qx1 p1 x1 xs1} lp1 |-> R_at q1 qx1 p1 (x1 :: xs1)
+       \prepost{q2 qx2 p2 x2 xs2} lp2 |-> R_at q2 qx2 p2 (x2 :: xs2)
+       \require valid<Tint> (x1 + x2)
+       \post[Vint (x1 + x2)] emp).
+
+    cpp.spec "use_two()" as use_two_spec with
+      (\post[Vint 2] emp).
+
+    cpp.spec "use_runtime(int)" as use_runtime_spec with
+      (\arg{x} "x" (Vint x)
+       \post[Vint x] emp).
+
     (** The constructor consumes the spine of its argument and records the
         length. It needs only the spine, like [il_size]. *)
     cpp.spec "Boxed::Boxed(std::initializer_list<int>)" as boxed_ctor_spec with
@@ -124,18 +143,53 @@ Section with_cpp.
 
     (** Construct a list *and* read an element of it: the spine is a freshly
         materialized (mutable) temporary while the backing array is <<const>>,
-        which is why [R_at] carries the two fractions separately. *)
+        which is why [R_at] carries the two fractions separately. The program
+        gets only a fraction of the backing array (see
+        [wp_init_initlist_std_scalar] in BRiCk). *)
     Lemma use_first_ok : verify[ source ] use_first_spec.
     Proof using MOD.
       verify_spec. go.
-      (* What is left belongs to [array_sliceR], not [spineR]: the payload's
-         fraction and the element split. [pick_frac] does not discharge it (the
-         bound [lengthZ xs + 1] needs [xs] first), and no cons-splitting hint is
-         registered, so these are supplied by hand. *)
-      iExists (cQp.m 1), (cQp.c 1), 7, [8; 9]. go.
+      (* What is left is the spine's fraction and the tail of the payload.
+         [go] picks the head [7] and a part of the backing array's fraction,
+         but no cons-splitting hint is registered, so the tail is supplied by
+         hand. *)
+      iExists (cQp.m 1), [8; 9]. go.
     Qed.
     Definition use_first_B := [LINK] use_first_ok.
     #[local] Hint Resolve use_first_B : sl_opacity.
+
+    (** As [il_first_ok], for each list. *)
+    Lemma il_first2_ok : verify[ source ] il_first2_spec.
+    Proof using MOD.
+      verify_spec. go.
+      rewrite !array_sliceR_cons !offset_ptr_sub_0 //. go.
+      (* give the payloads back: the same splits, run backwards *)
+      rewrite !array_sliceR_cons !offset_ptr_sub_0 //. go.
+    Qed.
+    Definition il_first2_B := [LINK] il_first2_ok.
+    #[local] Hint Resolve il_first2_B : sl_opacity.
+
+    (** Two backing arrays with the same values. Each one comes with its own
+        fraction of the pool, so the proof does not depend on whether they
+        share an address. *)
+    Lemma use_two_ok : verify[ source ] use_two_spec.
+    Proof using MOD.
+      verify_spec. go.
+      (* As in [use_first_ok], for each list. *)
+      iExists (cQp.m 1), [2; 3], (cQp.m 1), [2; 3]. go.
+    Qed.
+    Definition use_two_B := [LINK] use_two_ok.
+    #[local] Hint Resolve use_two_B : sl_opacity.
+
+    (** A backing array with a runtime value uses the same rule. *)
+    Lemma use_runtime_ok : verify[ source ] use_runtime_spec.
+    Proof using MOD.
+      verify_spec. go.
+      (* As in [use_first_ok]. *)
+      iExists (cQp.m 1), [2]. go.
+    Qed.
+    Definition use_runtime_B := [LINK] use_runtime_ok.
+    #[local] Hint Resolve use_runtime_B : sl_opacity.
 
     (** The constructor body is just <<n(l.size())>>, so this is [il_size_ok]
         with the result stored into a field. *)
@@ -165,6 +219,7 @@ Section with_cpp.
       denoteModule source **
       ▷ std.initializer_list.specs Tint source
       |-- il_size_spec ** il_first_spec ** use_size_spec ** use_first_spec **
+          il_first2_spec ** use_two_spec ** use_runtime_spec **
           boxed_ctor_spec ** boxed_dtor_spec ** use_ctor_spec.
     Proof using MOD. rewrite /std.initializer_list.specs. work. Qed.
   End proofs.
