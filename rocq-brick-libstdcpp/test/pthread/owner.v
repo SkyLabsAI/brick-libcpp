@@ -54,22 +54,22 @@ Section with_cpp.
     \post[Vbool true] emp).
 
   Lemma remember_ok : verify[source] remember_spec.
-  Proof. verify_spec; go. destruct _x_; go.  { iLeft. iFrame. } { iRight. iFrame. } Qed.
+  Proof using Hmodule. verify_spec; go. destruct _x_; go.  { iLeft. iFrame. } { iRight. iFrame. } Qed.
 
   Section owned.
     Definition owned_trylock := RegisterSpec PM.trylock_owned_spec.
     #[local] Existing Instance owned_trylock.
 
     Lemma remember_owned_ok : verify[source] remember_owned_spec.
-    Proof. verify_spec; go. Qed.
+    Proof using Hmodule. verify_spec; go. Qed.
   End owned.
 
   Lemma clear_ok : verify[source] clear_spec.
-  Proof. verify_spec; go. Qed.
+  Proof using Hmodule. verify_spec; go. Qed.
 
   Lemma owner_is_self_ok : verify[source] owner_is_self_spec.
-  Proof. verify_spec; go. Qed.
+  Proof using Hmodule. verify_spec; go. Qed.
 
   Lemma resume_ok : verify[source] resume_spec.
-  Proof. verify_spec; go. Qed.
+  Proof using Hmodule. verify_spec; go. Qed.
 End with_cpp.

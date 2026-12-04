@@ -5,6 +5,7 @@ Require Import skylabs.brick.libstdcpp.new.inc_new_cpp.
 Require Import skylabs.brick.libstdcpp.new.pred.
 Require Import skylabs.brick.libstdcpp.new.spec_exc.
 Require Import skylabs.brick.libstdcpp.new.hints.
+Require Import skylabs.auto.cpp.genv_abi.
 
 (** * Consistency of the <<operator new>>/<<operator delete>> specifications
     with the semantics of new- and delete-expressions
@@ -81,8 +82,9 @@ Section with_cpp.
       iSplit; first (iPureIntro; vm_compute; exact I).
       iExists (Vn al). iFrame "HK". iPureIntro.
       rewrite /conv_int /=. split; first done.
-      have := type.has_int_type_RL _ _ _ Hv2.
-      rewrite /bitsize.bound /= => ?. by rewrite to_unsigned_bits_id; last lia. }
+      have := iffRL (has_int_type _ _ _) Hv2.
+      rewrite /bitsize.bound /= => ?.
+      by rewrite to_unsigned_bits_id; last (destruct_long_size; simpl in *; lia). }
     go.
     iDestruct select (provides_storage _ _ _) as "Hps".
     iSpecialize ("K" with "Hps").

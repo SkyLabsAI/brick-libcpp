@@ -29,7 +29,7 @@ Section with_cpp.
         errnoR th 1$m e' **
         if bool_decide (p = nullptr) then [| e' = ENOMEM |]
         else [| e' = e \/ e' <> 0 |] **
-             [| valid<Tsize_t> (count * size)%N |] **
+             [| valid<abi.size_t_type (genv_abi σ)> (count * size)%N |] **
              p |-> (array_sliceR Tuchar 0 (count * size)%N
                       (fun b : Z => ucharR 1$m b)
                       (replicateZ (count * size)%N 0%Z) **
