@@ -279,6 +279,15 @@ NES.Begin std.
           RegisterSpec (iter_copy_ctor const).
         #[global] Existing Instance iter_copy_ctor_SpecFor.
 
+        (* The implicit move constructor copies the pointer: the source keeps its value. *)
+        Definition iter_move_ctor const ty alloc_ty :=
+          concepts.move_ctor (T_base const ty alloc_ty) (fun st => st).
+        #[global] Hint Opaque iter_move_ctor : sl_opacity.
+        #[global] Arguments iter_move_ctor : simpl never.
+        Definition iter_move_ctor_SpecFor const :=
+          RegisterSpec (iter_move_ctor const).
+        #[global] Existing Instance iter_move_ctor_SpecFor.
+
         Definition iter_dtor const ty alloc_ty := concepts.dtor (T_base const ty alloc_ty).
         #[global] Hint Opaque iter_dtor : sl_opacity.
         #[global] Arguments iter_dtor : simpl never.
