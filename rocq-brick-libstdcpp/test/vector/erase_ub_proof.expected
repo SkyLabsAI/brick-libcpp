@@ -9,7 +9,7 @@
   PostCond : PostCondition
   v_addr : ptr
   st' : std.vector.InternalState
-  e_addr, last_addr, p : ptr
+  e_addr, last_addr, _x_0 : ptr
   GUARDS : GWs.GUARDS
   _x_ : valid<"int"> 1
   _H_0 : 0 ≤ 0 + 1
@@ -25,6 +25,7 @@
   _ : std.vector.iterator.iter_copy_ctor true "int" "std::allocator<int>"
   _ : std.vector.iterator.iter_dtor true "int" "std::allocator<int>"
   _ : std.vector.iterator.iter_dtor false "int" "std::allocator<int>"
+  _ : std.vector.iterator.iter_move_ctor true "int" "std::allocator<int>"
   _ : std.vector.iterator.iter_to_const "int" "std::allocator<int>"
   _ : std.vector.push_back_move "int" "std::allocator<int>"
   _ : type_ptr "std::vector<int, std::allocator<int>>" v_addr
@@ -37,7 +38,7 @@
         last_addr
   _ : type_ptr
         "__gnu_cxx::__normal_iterator<const int*, std::vector<int, std::allocator<int>>>"
-        p
+        _x_0
   --------------------------------------□
   _ : PostCond
   _ : e_addr
@@ -48,7 +49,7 @@
   --------------------------------------∗
   [| 1 < 1 |] ∗
   ∀ x : ptr,
-    p
+    _x_0
     |-> std.vector.iterator.R_const "int" 1$m (std.vector.base_pointer st') 1 ∗
     x |-> std.vector.iterator.R "int" 1$m (std.vector.base_pointer st') 1 ∗
     v_addr
@@ -60,5 +61,5 @@
     ::interp
       { FreeTemps.delete None
           "__gnu_cxx::__normal_iterator<const int*, std::vector<int, std::allocator<int>>>"
-          p >*>
+          _x_0 >*>
         1 }
