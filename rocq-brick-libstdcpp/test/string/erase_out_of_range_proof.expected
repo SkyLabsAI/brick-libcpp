@@ -9,10 +9,10 @@
   s_addr, p : ptr
   qn : cQp.t
   PostCond : PostCondition
+  GUARDS : GWs.GUARDS
   _x_0 :
     valid<"std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>&"> 
     (Vptr p)
-  GUARDS : GWs.GUARDS
   _x_1 : valid<"unsigned long"> (Vn (N.ones 64))
   ============================
   _ : denoteModule source

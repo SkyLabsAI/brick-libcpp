@@ -396,11 +396,8 @@ Section class_C.
   Lemma dtor_ok : std_recursive_mutex.std_dtor_spec |-- verify[source] dtor_spec.
   Proof.
     verify_shift; go. rewrite accountR.unlock. go with br_erefl.
-    match goal with
-    | |- context[wp_destroy_named _ _ _ ?K] =>
-        remember K as continuation eqn:Hcontinuation
-    end.
-    iModIntro. go. rewrite Hcontinuation.
+    rewrite [K in wp_destroy_named _ _ _ K]lock.
+    iModIntro. go. rewrite -lock.
     iDestruct select (bi_later (bi_exist _))
       as "Hbalance".
     iApply fupd_wp_destroy_val.
