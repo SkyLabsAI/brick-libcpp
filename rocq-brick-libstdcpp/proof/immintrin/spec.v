@@ -199,6 +199,13 @@ Section with_cpp.
     \require vec256_wf b
     \post[Vvec (avx2_and_si256 a b)] emp).
 
+  cpp.spec "_mm256_andnot_si256(__m256i, __m256i)" as mm256_andnot_si256_spec with (
+    \arg{a : list N} "__a" (Vvec a)
+    \arg{b : list N} "__b" (Vvec b)
+    \require vec256_wf a
+    \require vec256_wf b
+    \post[Vvec (avx2_andnot_si256 a b)] emp).
+
   cpp.spec "_mm256_or_si256(__m256i, __m256i)" as mm256_or_si256_spec with (
     \arg{a : list N} "__a" (Vvec a)
     \arg{b : list N} "__b" (Vvec b)

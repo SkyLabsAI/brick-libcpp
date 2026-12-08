@@ -91,6 +91,9 @@ Definition avx2_blendv_epi8 (v1 v2 mask : list N) : list N :=
 Definition avx2_and_si256 (a b : list N) : list N :=
   zip_with N.land a b.
 
+Definition avx2_andnot_si256 (a b : list N) : list N :=
+  zip_with (fun x y => N.land (N.lxor x 255) y) a b.
+
 Definition avx2_or_si256 (a b : list N) : list N :=
   zip_with N.lor a b.
 
@@ -446,6 +449,21 @@ Proof.
   induction Hfa as [|x xs Hx _ IH]; intros [|y ys] Hfb; simpl;
     inversion Hfb; subst; try constructor.
   - apply (N_bitwise_lt_256 N.land x y); [| exact Hx | assumption].
+    intros k. rewrite N.land_spec Bool.andb_true_iff. tauto.
+  - apply IH; assumption.
+Qed.
+
+Lemma vec256_wf_andnot (a b : list N) :
+  vec256_wf a ->
+  vec256_wf b ->
+  vec256_wf (avx2_andnot_si256 a b).
+Proof.
+  intros [Hlena Hfa] [Hlenb Hfb].
+  split; [unfold avx2_andnot_si256; rewrite zip_with_length_gen Hlena Hlenb; reflexivity |].
+  unfold avx2_andnot_si256. clear Hlena Hlenb. revert b Hfb.
+  induction Hfa as [|x xs Hx _ IH]; intros [|y ys] Hfb; simpl;
+    inversion Hfb; subst; try constructor.
+  - apply (N_bitwise_lt_256 (fun u v => N.land (N.lxor u 255) v) x y); [| exact Hx | assumption].
     intros k. rewrite N.land_spec Bool.andb_true_iff. tauto.
   - apply IH; assumption.
 Qed.
