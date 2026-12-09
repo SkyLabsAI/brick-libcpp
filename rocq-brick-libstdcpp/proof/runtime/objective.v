@@ -76,7 +76,10 @@ Section derived_local_withR.
 
   #[global] Instance derivationR_pd_local_obj n path q :
     LocalWithR procTI (derivationR n path q).
-  Proof. rewrite derivationR.unlock. apply _. Qed.
+  Proof.
+    rewrite LocalWithR_iff_LocalWith_at => p.
+    rewrite _at_derivationR; apply _.
+  Qed.
 
   (** TODO: allow references to list in assumptions:
       << (∀ i x, xs !! i = Some x -> LocalWithR procTI (Rs x)) >>
