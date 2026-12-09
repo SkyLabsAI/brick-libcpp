@@ -15,8 +15,8 @@ Module Type PROC_OBJECTIVE_AXIOM_TYPE.
 Section proc_objective_axiom.
   Context `{Σ : !cpp_logic ti Σ0, σ : genv, !HasStdThreads Σ}.
 
-  #[global] Declare Instance tptsto_pd_local_weakly_obj p ty q a :
-      LocalWith procTI (tptsto ty q p a).
+  #[global] Declare Instance tptstoR_pd_local_obj ty q v :
+      LocalWithR procTI (tptstoR ty q v).
   #[global] Declare Instance padding_pd_local_weakly_obj q cls :
       LocalWithR procTI (structR cls q).
   #[global] Declare Instance mdc_path_pd_local_weakly_obj n path q p :
@@ -43,13 +43,6 @@ Section derived_local_withR.
   Proof.
     rewrite LocalWithR_iff_LocalWith_at => p.
     rewrite _at_validR; apply _.
-  Qed.
-
-  #[global] Instance tptstoR_pd_local_obj ty q v :
-    LocalWithR procTI (tptstoR ty q v).
-  Proof.
-    rewrite LocalWithR_iff_LocalWith_at => p.
-    rewrite _at_tptstoR; apply _.
   Qed.
 
   #[global] Instance tptsto_fuzzyR_pd_local_obj ty q v :
