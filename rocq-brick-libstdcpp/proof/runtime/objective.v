@@ -19,8 +19,8 @@ Section proc_objective_axiom.
       LocalWithR procTI (tptstoR ty q v).
   #[global] Declare Instance padding_pd_local_weakly_obj q cls :
       LocalWithR procTI (structR cls q).
-  #[global] Declare Instance mdc_path_pd_local_weakly_obj n path q p :
-      LocalWith procTI (mdc_path n path q p).
+  #[global] Declare Instance derivationR_pd_local_obj n path q :
+      LocalWithR procTI (derivationR n path q).
   #[global] Declare Instance type_ptr_pd_local_weakly_obj p ty :
       LocalWith procTI (type_ptr ty p).
   #[global] Declare Instance valid_ptr_pd_local_weakly_obj p ty :
@@ -67,9 +67,6 @@ Section derived_local_withR.
     LocalWithR procTI (type_ptrR ty).
   Proof. rewrite type_ptrR_eq /type_ptrR_def. apply _. Qed.
 
-  #[global] Instance derivationR_pd_local_obj n path q :
-    LocalWithR procTI (derivationR n path q).
-  Proof. rewrite derivationR.unlock. apply _. Qed.
 
   (** TODO: allow references to list in assumptions:
       << (∀ i x, xs !! i = Some x -> LocalWithR procTI (Rs x)) >>
