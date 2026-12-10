@@ -21,6 +21,7 @@ Module CustomPthreadMutexPreds <: BASE_MUTEX_PREDS.
 
   Definition class_name : name := "my_mutex_t"%cpp_name.
   Definition cpp_ty : type := Tnamed class_name.
+  #[global] Hint Opaque cpp_ty : sl_opacity.
 
   Definition lockR `{Σ : cpp_logic, σ : genv} (this : ptr) (b : bool) : mpred :=
     this ,, _field "my_mutex_t::m_lock" |-> atomic.R "int" 1$m (if b then 1 else 0)%Z.

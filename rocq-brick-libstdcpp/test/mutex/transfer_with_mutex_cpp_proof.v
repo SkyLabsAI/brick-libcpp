@@ -149,7 +149,7 @@ Section class_C.
   Definition account_call_internal_body (cl : name) : ptr -> WpSpec mpred val val :=
     (\this this
      \arg{f} "f" (Vptr f)
-     \persist type_ptr (Tnamed cl) f
+     \persist f |-> type_ptrR (Tnamed cl)
      \prepost{g q} this |-> account_mutexR g q
      \pre{K} std_recursive_mutex.do_lock (this ,, _field "C::mut")
        (g, (∃ args : balance_args,
@@ -194,7 +194,7 @@ Section class_C.
   Definition call_spec_body (cl : name) : ptr -> WpSpec mpred val val :=
     (\this this
      \arg{f} "f" (Vptr f)
-     \persist type_ptr (Tnamed cl) f
+     \persist f |-> type_ptrR (Tnamed cl)
      \persist{th} current_thread th
      \prepost{N q} this |-> accountR N q **
        MutexSets.my_mutexes th (coPset.CoPset (↑N))

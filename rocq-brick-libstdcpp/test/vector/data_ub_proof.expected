@@ -50,7 +50,7 @@
   _ : std.vector.end_spec "int" "std::allocator<int>" false
   _ : std.allocator.ctor "int"
   _ : std.allocator.dtor "int"
-  _ : type_ptr "std::vector<int, std::allocator<int>>" v_addr
+  _ : v_addr |-> type_ptrR "std::vector<int, std::allocator<int>>"
   _ : std.vector.base_pointer st' |-> typed_sliceR "int" 0 (0 + 1)
   _ : std.vector.base_pointer st' |-> validR
   _ : validP<"int*"> (Vptr (std.vector.base_pointer st'))
@@ -111,14 +111,14 @@
   _ : std.vector.end_spec "int" "std::allocator<int>" false
   _ : std.allocator.ctor "int"
   _ : std.allocator.dtor "int"
-  _ : type_ptr "std::vector<int, std::allocator<int>>" v_addr
+  _ : v_addr |-> type_ptrR "std::vector<int, std::allocator<int>>"
   _ : nullptr |-> validR
   _ : validP<"int*"> (Vptr nullptr)
   --------------------------------------□
   _ : PostCond
   _ : v_addr |-> std.vector.R_null "int" "std::allocator<int>" 1$m
   --------------------------------------∗
-  ∃ (v : val) (q : cQp.t), reference_to "int" nullptr ∗
+  ∃ (v : val) (q : cQp.t), nullptr |-> reference_toR "int" ∗
     nullptr |-> primR "int" q v ∗
     (nullptr |-> primR "int" q v -∗
      p |-> primR "int" 1$m v -∗ ::interp { 1 >*> 1 })

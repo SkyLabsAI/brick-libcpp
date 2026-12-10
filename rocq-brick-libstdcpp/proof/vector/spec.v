@@ -297,14 +297,14 @@ NES.Begin std.
           let qf := function_qualifiers.mk true false Prvalue in
           specify.template.op (N_base const ty alloc_ty) OOStar qf (Tref (Tconst_if const ty)) [] $
             \this this
-            \with basep i
+            \with (basep : ptr) i
             \let  itemp := basep .[ ty ! i ]
             \prepost{q} this |-> R_base const ty alloc_ty q basep i
             (* [*it] requires [it] to be dereferenceable ([input.iterators]):
                an element of the vector, so not null or past the end. As for
                raw pointers, this does not establish that the element is alive
                (cf. #211). *)
-            \persist type_ptr ty itemp
+            \persist itemp |-> type_ptrR ty
             \post[Vref itemp] emp.
         #[global] Hint Opaque iter_deref : sl_opacity.
         #[global] Arguments iter_deref : simpl never.
@@ -316,9 +316,9 @@ NES.Begin std.
           specify.template.op (N_base const ty alloc_ty) OOPlusPlus qf (T_base const ty alloc_ty) [Tint] $
             \this this
             \arg{dummy} "_ignored_" (Vint dummy)
-            \with basep i
+            \with (basep : ptr) i
             (* [it++] requires [it] to be dereferenceable ([input.iterators]). *)
-            \persist type_ptr ty (basep .[ ty ! i ])
+            \persist (basep .[ ty ! i ]) |-> type_ptrR ty
             \pre  this |-> R_base const ty alloc_ty 1$m basep i
             \post{prevp}[Vptr prevp]
               prevp |-> R_base const ty alloc_ty 1$m basep i **
@@ -332,9 +332,9 @@ NES.Begin std.
           let qf := function_qualifiers.mk false false Prvalue in
           specify.template.op (N_base const ty alloc_ty) OOPlusPlus qf (Tref (T_base const ty alloc_ty)) [] $
             \this this
-            \with basep i
+            \with (basep : ptr) i
             (* [++it] requires [it] to be dereferenceable ([input.iterators]). *)
-            \persist type_ptr ty (basep .[ ty ! i ])
+            \persist (basep .[ ty ! i ]) |-> type_ptrR ty
             \pre             this |-> R_base const ty alloc_ty 1$m basep i
             \post[Vptr this] this |-> R_base const ty alloc_ty 1$m basep (i + 1).
         #[global] Hint Opaque iter_op_pre_inc : sl_opacity.
@@ -351,7 +351,7 @@ NES.Begin std.
           specify.template.op (N_base const ty alloc_ty) OOPlus qf (T_base const ty alloc_ty) [Tlong] $
             \this this
             \arg{n} "" (Vint n)
-            \with basep i
+            \with (basep : ptr) i
             \prepost{q} this |-> R_base const ty alloc_ty q basep i
             \post{rp}[Vptr rp] rp |-> R_base const ty alloc_ty 1$m basep (i + n).
         #[global] Hint Opaque iter_op_plus : sl_opacity.
@@ -368,7 +368,7 @@ NES.Begin std.
           |-> unmaterialized_specR (tCtor (N_base true ty alloc_ty) [argty]) (
             \this this
             \arg{otherp} "" (Vptr otherp)
-            \with basep i
+            \with (basep : ptr) i
             \prepost{q} otherp |-> R_base false ty alloc_ty q basep i
             \post this |-> R_base true ty alloc_ty 1$m basep i).
         #[global] Hint Opaque iter_to_const : sl_opacity.
@@ -594,7 +594,7 @@ NES.Begin std.
             \this this
             \arg{i} "i" (Vint i)
             \prepost{q size st} this |-> spineR q size st
-            \require 0 ≤ i < size (** This is probably required in order to have `type_ptr` on the resulting reference *)
+            \require 0 ≤ i < size (** This is probably required in order to have `type_ptrR` on the resulting reference *)
             \post[Vref (base_pointer st .[ ty ! i])] emp .
         #[global] Hint Opaque subscript : sl_opacity.
         #[global] Arguments subscript : simpl never.

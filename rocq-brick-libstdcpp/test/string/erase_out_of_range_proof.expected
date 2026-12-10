@@ -16,15 +16,15 @@
   _x_1 : valid<"unsigned long"> (Vn (N.ones 64))
   ============================
   _ : denoteModule source
-  _ : type_ptr
-        "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"
-        p
-  _ : type_ptr
-        "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>&"
-        s_addr
-  _ : type_ptr "unsigned long"
-        (_global
-           "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::npos")
+  _ : p
+      |-> type_ptrR
+            "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"
+  _ : s_addr
+      |-> type_ptrR
+            "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>&"
+  _ : _global
+        "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::npos"
+      |-> type_ptrR "unsigned long"
   _ : string_erase_spec
   --------------------------------------□
   _ : PostCond

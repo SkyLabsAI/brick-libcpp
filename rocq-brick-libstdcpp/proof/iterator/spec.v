@@ -293,7 +293,7 @@ NES.Begin std.
         [| is_Some (size_of σ ty) |]  **
         [| rangeZ i j = xs |]  **
         (basep .[ ty ! j ]) |-> validR **
-        [∗ list] idx ∈ xs, type_ptr ty (basep .[ ty ! idx ]).
+        [∗ list] idx ∈ xs, (basep .[ ty ! idx ]) |-> type_ptrR ty.
     #[global] Arguments array_spine _ _ _ _ !xs _ / : assert.
     #[global] Arguments array_spine : simpl never.
     #[global] Hint Opaque array_spine : sl_opacity.
@@ -332,7 +332,7 @@ NES.Begin std.
         - iIntros (p ps) "(%Hij & ? & %Heq & A & #B) !>".
           move: Heq => /rangeZ_cons_inv [? [<- ?]] /=.
           iDestruct "B" as "[B _]".
-          iApply (type_ptr_valid with "B").
+          iApply (_at_mono _ _ (type_ptrR_validR _) with "B").
       Qed.
 
       #[global] Instance array_spine_obs_has_size q s0 ps s1 :
@@ -345,7 +345,7 @@ NES.Begin std.
           [| (i ≤ j)%Z |] ∗
           [| is_Some (size_of σ ty) |]  **
           (basep .[ ty ! j ]) |-> validR **
-          [∗ list] idx; p ∈ rangeZ i j ; ps, [| p = idx |] ∗ type_ptr ty (basep .[ ty ! p ]).
+          [∗ list] idx; p ∈ rangeZ i j ; ps, [| p = idx |] ∗ (basep .[ ty ! p ]) |-> type_ptrR ty.
       Proof.
         rewrite /array_spine.
         apply observe_both with (p := is_Some (size_of σ ty)); [> apply _ .. | move => ?].
@@ -539,7 +539,7 @@ NES.Begin std.
           rewrite -big_opL_op.
           iApply (big_sepL_mono with "SEP") => k x Hx.
           rewrite only_provable_True // left_id.
-          by rewrite _at_offsetR _at_sep _at_type_ptrR o_sub_sub.
+          by rewrite _at_offsetR _at_sep o_sub_sub.
         - iIntros "[A B]".
           iDestruct (array_spine_obs_len with "A") as %Hlen.
           iDestruct (array_spine_obs_has_size with "A") as %Hsize'.
@@ -560,7 +560,7 @@ NES.Begin std.
           rewrite -big_opL_op.
           iApply (big_sepL_mono with "A") => k x Hx.
           rewrite only_provable_True // left_id.
-          by rewrite _at_offsetR _at_sep _at_type_ptrR o_sub_sub.
+          by rewrite _at_offsetR _at_sep o_sub_sub.
       Qed.
 
       Lemma array_sliceR_eqv_array_spine_big_sepL2 {A} q i j (R : A -> Rep) (vs : list A) :
@@ -581,7 +581,7 @@ NES.Begin std.
         array_spine q begp ps endp -|- array_spine q' begp ps endp.
       Proof. by rewrite /array_spine. Qed.
 
-      (* NOTE: This hint loses all [type_ptr] of the [ptr]s in [ps] but they are typically available
+      (* NOTE: This hint loses all [type_ptrR] of the [ptr]s in [ps] but they are typically available
          through the array *)
       Lemma array_spine_collect q begp ps endp :
         array_spine q begp ps endp |-- (deref endp) |-> validR.

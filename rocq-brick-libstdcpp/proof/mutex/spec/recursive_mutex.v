@@ -95,6 +95,7 @@ End RecursiveMutexState.
 Module Type RECURSIVE_MUTEX_PREDS (T : MutexCPPName).
   Include RecursiveMutexState.
   Definition cpp_ty : type := T.cpp_ty.
+  #[global] Hint Opaque cpp_ty : sl_opacity.
   Parameter gname : Set.
   Parameter G : forall `{Σ : cpp_logic}, Type.
   Existing Class G.

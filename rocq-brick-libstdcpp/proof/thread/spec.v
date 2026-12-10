@@ -206,7 +206,7 @@ Section with_cpp.
       as hash_spec from source with (
     \this this
     \arg{value} "__id" (Vptr value)
-    \persist type_ptr "std::hash<std::thread::id>" this
+    \persist this |-> type_ptrR "std::hash<std::thread::id>"
     \prepost{q owner} value |-> thread_idR q owner
     \post[Vint (thread_id_hash owner)] emp).
 

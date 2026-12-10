@@ -481,7 +481,7 @@ Section with_cpp.
     rewrite -[n in replicateZ n](Z.sub_0_r n).
     iApply (array_sliceR_ucharR_anyR p 0 n q (x :: xs)).
     rewrite array_sliceR_cons offset_ptr_sub_0 //. iFrame "XS".
-    iDestruct (observe (type_ptr Tuchar p) with "X") as "#$". iFrame.
+    iDestruct (observe (p |-> type_ptrR Tuchar) with "X") as "#$". iFrame.
   Qed.
   #[local] Hint Resolve array_sliceR_ucharR_cons_anyR_C : sl_opacity.
 

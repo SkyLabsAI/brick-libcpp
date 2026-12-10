@@ -96,7 +96,7 @@ Section with_cpp.
       std_initlist_ctor_available tu cls aety =[Vm]=> true ->
       wp_operands tu ρ es (fun vs free =>
         Forall (p : ptr) (q : Qp),
-          reference_to (Tarray (erase_qualifiers aety) n) p -*
+          p |-> reference_toR (Tarray (erase_qualifiers aety) n) -*
           p |-> cellsR (erase_qualifiers aety)
                   (fun v => tptsto_fuzzyR (erase_qualifiers aety) (cQp.c q) v) 0 vs -*
           wp_init_in tu (Rbind (localname.opaque 0) p ρ) ty base

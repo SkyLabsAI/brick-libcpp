@@ -20,8 +20,8 @@
   _ : denoteModule source
   _ : strncmp_spec
   _ : a_addr |-> typed_sliceR "char" 0 1
-  _ : type_ptr "char[1]" a_addr
-  _ : type_ptr "char" _x_0
+  _ : a_addr |-> type_ptrR "char[1]"
+  _ : _x_0 |-> type_ptrR "char"
   _ : ∀ q : Qp, _x_0 |-> cstring.R q$c "a" ={⊤}=∗ emp
   --------------------------------------□
   _ : PostCond
@@ -57,8 +57,8 @@
   _ : denoteModule source
   _ : strncmp_spec
   _ : a_addr |-> typed_sliceR "char" 0 1
-  _ : type_ptr "char[1]" a_addr
-  _ : type_ptr "char" _x_0
+  _ : a_addr |-> type_ptrR "char[1]"
+  _ : _x_0 |-> type_ptrR "char"
   _ : ∀ q : Qp, _x_0 |-> cstring.R q$c "a" ={⊤}=∗ emp
   --------------------------------------□
   _ : PostCond

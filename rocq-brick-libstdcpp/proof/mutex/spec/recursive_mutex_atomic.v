@@ -430,7 +430,7 @@ Section with_cpp.
     set th : thread_idT := inhabitant.
     iMod (own_alloc (●E (O, th, (1$m)%cQp) ⋅ ◯E (O, th, (1$m)%cQp))) as (g) "(? & ?)".
     { apply excl_auth_valid. }
-    wname [_ |-> _ _ _] "a".
+    wname [_ |-> at_specs.R _ _] "a".
     wname [at_specs.token] "Htoken".
     iMod (cinv_alloc with "[-a Htoken]") as (ginv) "(#Hinv & Hown)"; last first.
     - iExists {| lock_gname := t; level_gname := g; cinv_gname:= ginv |}.

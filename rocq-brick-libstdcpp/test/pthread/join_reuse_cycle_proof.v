@@ -55,7 +55,7 @@ Section with_cpp.
     (∃ f : Z, sh ,, _field "Shared::failed" |-> intR 1$m f).
 
   Abbreviation REFS sh fld :=
-    (reference_to "Shared" sh ** reference_to "int" (sh ,, _field fld))%I (only parsing).
+    (sh |-> reference_toR "Shared" ** (sh ,, _field fld) |-> reference_toR "int")%I (only parsing).
 
   cpp.spec "take_st(Shared*)" as take_st_spec with
     (\arg{sh} "sh" (Vptr sh)
@@ -131,8 +131,8 @@ Section with_cpp.
 
   (** ** Thread-local facts *)
 
-  (** [reference_to] has no [LocalWith procTI] instance, so threads receive the facts it is
-      built from, and rebuild it with [reference_to_intro]. *)
+  (** [reference_toR] has no [LocalWith procTI] instance, so threads receive the facts it is
+      built from, and rebuild it with [_at_reference_toR_intro]. *)
   Definition refL (ty : type) (p : ptr) : mpred :=
     p |-> svalidR ** has_type (Vptr p) (Tptr ty).
 
@@ -140,13 +140,13 @@ Section with_cpp.
   #[local] Instance refL_persistent ty p : Persistent (refL ty p).
   Proof. rewrite /refL. apply _. Qed.
 
-  Lemma refL_reference_to ty p : refL ty p |-- reference_to ty p.
-  Proof. rewrite /refL. iIntros "[V T]". iApply (reference_to_intro with "V T"). Qed.
+  Lemma refL_reference_to ty (p : ptr) : refL ty p |-- p |-> reference_toR ty.
+  Proof. rewrite /refL. iIntros "[V T]". iApply (_at_reference_toR_intro with "V T"). Qed.
 
-  Lemma reference_to_refL ty p :
-    zero_sized_array ty = false -> reference_to ty p |-- refL ty p.
+  Lemma reference_to_refL ty (p : ptr) :
+    zero_sized_array ty = false -> p |-> reference_toR ty |-- refL ty p.
   Proof.
-    intros Hz. rewrite /refL reference_to_elim Hz has_type_ptr'.
+    intros Hz. rewrite /refL _at_reference_toR_elim Hz has_type_ptr'.
     iIntros "(% & _ & #V & #S)". iFrame "#". done.
   Qed.
 
@@ -269,9 +269,9 @@ Section with_cpp.
   Ltac alloc_inv sh :=
     iDestruct select (sh ,, _field "Shared::st" |-> _)%I as "Hst";
     iDestruct select (sh ,, _field "Shared::failed" |-> _)%I as "Hf";
-    iDestruct (observe (reference_to "int" _) with "Hst") as "#Rst";
-    iDestruct (observe (reference_to "int" _) with "Hf") as "#Rf";
-    iAssert (reference_to "Shared" sh) as "#Rsh"; [go|];
+    iDestruct (observe ((_ : ptr) |-> reference_toR "int") with "Hst") as "#Rst";
+    iDestruct (observe ((_ : ptr) |-> reference_toR "int") with "Hf") as "#Rf";
+    iAssert (sh |-> reference_toR "Shared") as "#Rsh"; [go|];
     iDestruct (reference_to_refL "int" (sh ,, _field "Shared::st") eq_refl with "Rst") as "#?";
     iDestruct (reference_to_refL "int" (sh ,, _field "Shared::failed") eq_refl with "Rf") as "#?";
     iDestruct (reference_to_refL "Shared" sh eq_refl with "Rsh") as "#?";

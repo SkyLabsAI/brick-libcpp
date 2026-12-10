@@ -113,7 +113,7 @@ Context `{Σ : cpp_logic, σ : genv}.
     intros; rewrite (_ptr_norm p normalized_p) (split_cfrac q).
     rewrite (cfractional (P := fun cq => charR cq byte) q1 q2) _at_sep.
     iIntros "[H1 H2]".
-    iDestruct (observe (type_ptr Tchar normalized_p) with "H1") as "#?".
+    iDestruct (observe (normalized_p |-> type_ptrR Tchar) with "H1") as "#?".
     iFrame "H2".
     iIntros (qq ss bound) "(-> & -> & ->)".
     rewrite strncmp_inputR.unlock -(RedEq_eq Hbyte).

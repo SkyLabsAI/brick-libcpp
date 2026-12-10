@@ -17,6 +17,7 @@ Module CustomSharedMutexPreds <: SHARED_MUTEX_PREDS.
   Definition class_name : name := "MySharedMutex"%cpp_name.
   Definition cpp_ty : type := Tnamed class_name.
   #[global] Arguments cpp_ty /.
+  #[global] Hint Opaque cpp_ty : sl_opacity.
   #[global] Arguments class_name /.
 
   (** The invariant holds the auth piece of [holdersR], and each reader/writer

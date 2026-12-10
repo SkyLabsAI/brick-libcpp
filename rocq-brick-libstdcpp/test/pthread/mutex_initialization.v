@@ -46,7 +46,6 @@ Section with_cpp.
     iPoseProof (PM.setup_initializer (_global "static_mutex")
       (Namespace [1%positive]) (p |-> intR 1$m x)
       ltac:(discriminate) ltac:(apply _)) as "Hsetup".
-    iEval (rewrite _at_type_ptrR) in "Hsetup".
     iDestruct select (p |-> intR 1$m x) as "Hvalue".
     iDestruct select (_global "static_mutex" |-> zeroR "pthread_mutex_t" 1$m) as "Hzero".
     iMod ("Hsetup" with "[Hvalue Hzero]") as (g) "(%HN & Hm & Htoken)".
@@ -74,7 +73,6 @@ Section with_cpp.
     iPoseProof (PM.setup_zero (_global "zero_mutex")
       (Namespace [2%positive]) (p |-> intR 1$m x)
       ltac:(discriminate) ltac:(apply _)) as "Hsetup".
-    iEval (rewrite _at_type_ptrR) in "Hsetup".
     iDestruct select (p |-> intR 1$m x) as "Hvalue".
     iDestruct select (_global "zero_mutex" |-> zeroR "pthread_mutex_t" 1$m) as "Hzero".
     iMod ("Hsetup" with "[Hvalue Hzero]") as (g) "(%HN & Hm & Htoken)".

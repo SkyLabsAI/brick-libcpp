@@ -24,7 +24,7 @@ Section with_cpp.
   Parameter ostreamT : Type.
   Parameter ostreamR : cQp.t -> ostreamT -> Rep.
   Parameter ostream_contentR : cQp.t -> cstring.t -> Rep.
-  (* TODO: type_ptr *)
+  (* TODO: type_ptrR *)
   #[only(cfracsplittable)] derive ostreamR.
   #[only(cfracsplittable)] derive ostream_contentR.
 

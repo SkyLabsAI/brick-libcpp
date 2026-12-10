@@ -173,7 +173,7 @@ Section with_cpp.
     - iApply worker_entry. iFrame "Hcode Hstart1".
     - iIntros "Hthread1".
       iDestruct "Hthread1" as (child1) "[% HR1]".
-      iDestruct (observe (type_ptr "std::thread" t1_addr) with "HR1") as "#?".
+      iDestruct (observe (t1_addr |-> type_ptrR "std::thread") with "HR1") as "#?".
       iDestruct "HR1" as "?". go.
       iExists thread_pool_namespace,
         (double_incr_protocol.done γ (_global "x")).
@@ -182,7 +182,7 @@ Section with_cpp.
       + iApply worker_entry. iFrame "Hcode Hstart2".
       + iIntros "Hthread2".
         iDestruct "Hthread2" as (child2) "[% HR2]".
-        iDestruct (observe (type_ptr "std::thread" t2_addr) with "HR2") as "#?".
+        iDestruct (observe (t2_addr |-> type_ptrR "std::thread") with "HR2") as "#?".
         iDestruct "HR2" as "?". go.
         iExists child1, (double_incr_protocol.done γ (_global "x")). go.
         iExists child2, (double_incr_protocol.done γ (_global "x")). go.

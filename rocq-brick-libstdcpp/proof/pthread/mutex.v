@@ -127,6 +127,7 @@ Export skylabs.brick.libstdcpp.pthread.pred.pthread.
 Module MutexPreds <: BASE_MUTEX_PREDS.
   Include OwnerTidMutex.
   Definition cpp_ty : type := "pthread_mutex_t".
+  #[global] Hint Opaque cpp_ty : sl_opacity.
 
   (** Exclusive physical ownership of the default pthread mutex. Its boolean
       records whether it is held. Its bytes are hidden behind the invariant:

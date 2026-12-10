@@ -64,14 +64,14 @@ Section with_cpp.
 
   (** An empty vector's iterators are null, so the obligation that both
       negative cases below get stuck on is false. *)
-  Lemma null_not_dereferenceable : type_ptr "int" (nullptr .[ "int" ! 0 ]) ⊢ False.
-  Proof. rewrite type_ptr_off_nonnull. by iIntros "%". Qed.
+  Lemma null_not_dereferenceable : (nullptr .[ "int" ! 0 ]) |-> type_ptrR "int" ⊢ False.
+  Proof. rewrite _at_type_ptrR_off_nonnull. by iIntros "%". Qed.
 
-  (** Stuck at [*v.begin()] on [type_ptr "int" (nullptr .[ "int" ! 0 ])]. *)
+  (** Stuck at [*v.begin()] on [(nullptr .[ "int" ! 0 ]) |-> type_ptrR "int"]. *)
   Lemma deref_empty_ok : verify[source] deref_empty_spec.
   Proof. verify_spec; go. Fail Qed. Abort.
 
-  (** Stuck at [++e] on [type_ptr "int" (nullptr .[ "int" ! 0 ])]: [v.end()] is
+  (** Stuck at [++e] on [(nullptr .[ "int" ! 0 ]) |-> type_ptrR "int"]: [v.end()] is
       past the end. *)
   Lemma inc_past_end_ok : verify[source] inc_past_end_spec.
   Proof. verify_spec; go. Fail Qed. Abort.
