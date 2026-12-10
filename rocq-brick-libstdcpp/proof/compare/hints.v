@@ -61,9 +61,9 @@ Section with_cpp.
     #[local] Open Scope free_scope.
 
     Lemma wp_operand_frame' e :
-      ⊢ wp.WPE.Mframe (wp_operand e) (wp_operand e).
+      ⊢ wp.Mframe (wp_operand e) (wp_operand e).
     Proof.
-      rewrite /wp.WPE.Mframe.
+      rewrite /wp.Mframe.
       iIntros "* W".
       by iApply wp_operand_frame.
     Qed.
