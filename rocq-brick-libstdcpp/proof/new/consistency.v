@@ -25,21 +25,21 @@ Section with_cpp.
   (** Unsequenced evaluation of two non-interfering computations (each
       producing a value without using resources or freeing anything) is
       independent of the evaluation order. *)
-  Lemma nd_seqs_noninterfering2 {T} (m1 m2 : wp.WPE.M T) v1 v2 Q :
+  Lemma nd_seqs_noninterfering2 {T} (m1 m2 : wp.M T) v1 v2 Q :
     (forall K, K v1 1%free ⊢ m1 K) -> (forall K, K v2 1%free ⊢ m2 K) ->
-    Q [v1; v2] ((1 >*> 1) >*> 1)%free ⊢ wp.WPE.nd_seqs [m1; m2] Q.
+    Q [v1; v2] ((1 >*> 1) >*> 1)%free ⊢ wp.nd_seqs [m1; m2] Q.
   Proof.
-    intros H1 H2. rewrite /wp.WPE.nd_seqs /=.
+    intros H1 H2. rewrite /wp.nd_seqs /=.
     iIntros "HQ" (pre post q Heq).
     destruct pre as [|a [|b pre]]; simplify_eq/=.
     - iApply H1. iIntros (pre0 post0 q0 Heq0).
       destruct pre0 as [|a0 pre0]; simplify_eq/=;
         last by destruct pre0; simplify_eq/=.
-      iApply H2. rewrite /wp.WPE.Mret /=. iExact "HQ".
+      iApply H2. rewrite /wp.Mret /=. iExact "HQ".
     - iApply H2. iIntros (pre0 post0 q0 Heq0).
       destruct pre0 as [|a0 pre0]; simplify_eq/=;
         last by destruct pre0; simplify_eq/=.
-      iApply H1. rewrite /wp.WPE.Mret /=. iExact "HQ".
+      iApply H1. rewrite /wp.Mret /=. iExact "HQ".
     - destruct pre; simplify_eq/=.
   Qed.
 
