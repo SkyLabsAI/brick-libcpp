@@ -180,10 +180,78 @@ Proof.
   f_equal. lia.
 Qed.
 
+(** High-bit movemask regression: setting bit 7 of lane 31 yields bit 31
+    ([0x80000000]), which becomes negative [-2147483648] as signed 32-bit
+    [int] and roundtrips cleanly back to [0x80000000] under [uint32_t] cast. *)
+Lemma movemask_32_high_bit :
+  let bs := repeat 0%N 31 ++ [0x80%N] in
+  vec256_wf bs /\
+  avx2_movemask_epi8 bs = 0x80000000%N /\
+  to_signed bitsize.W32 (Z.of_N (avx2_movemask_epi8 bs)) = (-2147483648)%Z /\
+  trim 32 (to_signed bitsize.W32 (Z.of_N (avx2_movemask_epi8 bs))) = Z.of_N 0x80000000%N.
+Proof.
+  split; [split; [reflexivity | repeat constructor; lia] |].
+  repeat split; vm_compute; reflexivity.
+Qed.
+
+(** 128-bit in-lane shuffle regression: [_mm256_shuffle_epi8] indexes the low
+    16 bytes and high 16 bytes independently (never crossing the 128-bit lane
+    boundary) and zeroes output lanes whose mask byte has bit 7 set. *)
+Lemma shuffle_halves_256_behavior (a mask : list N) (x15 x16 : N) :
+  vec256_wf a ->
+  vec256_wf mask ->
+  a !! 15%nat = Some x15 ->
+  a !! 16%nat = Some x16 ->
+  mask !! 0%nat = Some 15%N ->
+  mask !! 16%nat = Some 0%N ->
+  mask !! 17%nat = Some 0x80%N ->
+  avx2_shuffle_epi8 a mask !! 0%nat = Some x15 /\
+  avx2_shuffle_epi8 a mask !! 16%nat = Some x16 /\
+  avx2_shuffle_epi8 a mask !! 17%nat = Some 0%N.
+Proof.
+  intros Hwa Hwm Ha15 Ha16 Hm0 Hm16 Hm17.
+  repeat split.
+  - rewrite (avx2_shuffle_epi8_lookup a mask 0 Hwa Hwm ltac:(lia)) Hm0 /=.
+    rewrite Ha15. reflexivity.
+  - rewrite (avx2_shuffle_epi8_lookup a mask 16 Hwa Hwm ltac:(lia)) Hm16 /=.
+    rewrite Ha16. reflexivity.
+  - rewrite (avx2_shuffle_epi8_lookup a mask 17 Hwa Hwm ltac:(lia)) Hm17 /=.
+    reflexivity.
+Qed.
+
+(** Negative boundary tests for compile-time immediate validation in
+    [const_int_expr], [builtin_ia32_extract128i256_spec], and
+    [builtin_ia32_permdi256_spec]. *)
+Lemma const_int_expr_var_rejected :
+  const_int_expr (Ecast Cl2r (Evar "imm" Tint)) = None.
+Proof. reflexivity. Qed.
+
+Lemma const_int_expr_narrowing_rejected :
+  const_int_expr (Eexplicit_cast cast_style.c Tschar (Ecast (Cintegral Tschar) (Eint 200%Z Tint))) = None.
+Proof. reflexivity. Qed.
+
+Lemma extract128_imm_bounds :
+  const_int_expr_in_range 0 1
+    (Eexplicit_cast cast_style.c Tint (Ecast (Cnoop Tint) (Eint 1%Z Tint))) = Some 1%Z /\
+  const_int_expr_in_range 0 1
+    (Eexplicit_cast cast_style.c Tint (Ecast (Cnoop Tint) (Eint 2%Z Tint))) = None /\
+  const_int_expr_in_range 0 1
+    (Eexplicit_cast cast_style.c Tint (Ecast (Cnoop Tint) (Eint (-1)%Z Tint))) = None.
+Proof. repeat split; reflexivity. Qed.
+
+Lemma permdi256_imm_bounds :
+  const_int_expr_in_range 0 255
+    (Eexplicit_cast cast_style.c Tint (Ecast (Cnoop Tint) (Eint 27%Z Tint))) = Some 27%Z /\
+  const_int_expr_in_range 0 255
+    (Eexplicit_cast cast_style.c Tint (Ecast (Cnoop Tint) (Eint 256%Z Tint))) = None /\
+  const_int_expr_in_range 0 255
+    (Eexplicit_cast cast_style.c Tint (Ecast (Cnoop Tint) (Eint (-1)%Z Tint))) = None.
+Proof. repeat split; reflexivity. Qed.
+
 Local Opaque
   vec256_wf
   avx2_set1_epi8 avx2_cmpeq_epi8 avx2_sub_epi8 avx2_cmpgt_epi8
-  avx2_or_si256 avx2_movemask_epi8
+  avx2_andnot_si256 avx2_or_si256 avx2_movemask_epi8
   avx2_shuffle_epi8 avx2_setr_epi64x avx2_permute4x64_epi64
   control_mask_of_chunk32
   chunk32 control_masks_of_bytes.
@@ -443,6 +511,61 @@ Section with_cpp.
     go.
   Qed.
 
+  cpp.spec "store_256(unsigned char*, __m256i)" as store_256_spec with (
+    \arg{out : ptr} "out" (Vptr out)
+    \arg{v : list N} "v" (Vvec v)
+    \pre out |-> arrayR Tuchar (fun _ : unit => anyR Tuchar 1$m) (repeat tt 32%nat)
+    \require vec256_wf v
+    \post out |-> arrayR Tuchar (primR Tuchar 1$m) (Vn <$> v)).
+
+  Theorem store_256_ok :
+    mm256_storeu_si256_spec |-- verify[source] store_256_spec.
+  Proof using MOD.
+    verify_spec.
+    go.
+  Qed.
+
+  cpp.spec "andnot_256(__m256i, __m256i)" as andnot_256_spec with (
+    \arg{a : list N} "a" (Vvec a)
+    \arg{b : list N} "b" (Vvec b)
+    \require vec256_wf a
+    \require vec256_wf b
+    \post[Vvec (avx2_andnot_si256 a b)] emp).
+
+  Theorem andnot_256_ok :
+    mm256_andnot_si256_spec |-- verify[source] andnot_256_spec.
+  Proof using MOD.
+    verify_spec.
+    go.
+  Qed.
+
+  cpp.spec "movemask_32(__m256i)" as movemask_32_spec with (
+    \arg{v : list N} "v" (Vvec v)
+    \require vec256_wf v
+    \post[Vn (avx2_movemask_epi8 v)] emp).
+
+  Theorem movemask_32_ok :
+    mm256_movemask_epi8_spec |-- verify[source] movemask_32_spec.
+  Proof using MOD.
+    verify_spec.
+    go.
+    rewrite to_unsigned_to_signed_W32; [go | apply avx2_movemask_epi8_bound; assumption].
+  Qed.
+
+  cpp.spec "shuffle_halves_256(__m256i, __m256i)" as shuffle_halves_256_spec with (
+    \arg{a : list N} "a" (Vvec a)
+    \arg{mask : list N} "mask" (Vvec mask)
+    \require vec256_wf a
+    \require vec256_wf mask
+    \post[Vvec (avx2_shuffle_epi8 a mask)] emp).
+
+  Theorem shuffle_halves_256_ok :
+    mm256_shuffle_epi8_spec |-- verify[source] shuffle_halves_256_spec.
+  Proof using MOD.
+    verify_spec.
+    go.
+  Qed.
+
   Definition eq_bytes_ok_B := [LINK] eq_bytes_ok.
   Definition match_byte_mask_32_ok_B := [LINK] match_byte_mask_32_ok.
   Definition range_0x60_0x7f_bytes_ok_B := [LINK] range_0x60_0x7f_bytes_ok.
@@ -450,6 +573,10 @@ Section with_cpp.
   Definition scan_control_masks_ok_B := [LINK] scan_control_masks_ok.
   Definition extract_hi_128_ok_B := [LINK] extract_hi_128_ok.
   Definition bswap_256_ok_B := [LINK] bswap_256_ok.
+  Definition store_256_ok_B := [LINK] store_256_ok.
+  Definition andnot_256_ok_B := [LINK] andnot_256_ok.
+  Definition movemask_32_ok_B := [LINK] movemask_32_ok.
+  Definition shuffle_halves_256_ok_B := [LINK] shuffle_halves_256_ok.
   #[local] Hint Resolve
     eq_bytes_ok_B
     match_byte_mask_32_ok_B
@@ -457,15 +584,21 @@ Section with_cpp.
     control_mask_32_ok_B
     scan_control_masks_ok_B
     extract_hi_128_ok_B
-    bswap_256_ok_B : sl_opacity.
+    bswap_256_ok_B
+    store_256_ok_B
+    andnot_256_ok_B
+    movemask_32_ok_B
+    shuffle_halves_256_ok_B : sl_opacity.
 
   Theorem immintrin_test_specs_ok :
     denoteModule source **
     mm256_loadu_si256_spec **
+    mm256_storeu_si256_spec **
     mm256_set1_epi8_spec **
     mm256_cmpeq_epi8_spec **
     mm256_sub_epi8_spec **
     mm256_cmpgt_epi8_spec **
+    mm256_andnot_si256_spec **
     mm256_or_si256_spec **
     mm256_movemask_epi8_spec **
     mm256_shuffle_epi8_spec **
@@ -478,7 +611,11 @@ Section with_cpp.
         control_mask_32_spec **
         scan_control_masks_spec **
         extract_hi_128_spec **
-        bswap_256_spec.
+        bswap_256_spec **
+        store_256_spec **
+        andnot_256_spec **
+        movemask_32_spec **
+        shuffle_halves_256_spec.
   Proof using MOD.
     go.
   Qed.

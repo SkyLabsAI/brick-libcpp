@@ -11,9 +11,9 @@ Require Export skylabs.brick.libstdcpp.immintrin.model.
 
 (** * Vector types, alignment, and cast roundtrip lemmas for [<immintrin.h>] *)
 
-Abbreviation Tm128i := (Tvector Tlonglong 2 16).
-Abbreviation Tm256i := (Tvector Tlonglong 4 32).
-Abbreviation Tm256i_u := (Tvector Tlonglong 4 1).
+Abbreviation Tm128i := (Tvector Tlonglong 2).
+Abbreviation Tm256i := (Tvector Tlonglong 4).
+Abbreviation Tm256i_u := (Trealigned 1 Tm256i).
 
 Lemma vec128_has_type_prop {σ : genv} (bs : list N) :
   vec128_wf bs ->
@@ -61,21 +61,13 @@ Qed.
 Lemma align_of_m256i {σ : genv} :
   align_of (σ:=σ) Tm256i = Some 32%N.
 Proof.
-  apply (align_of_vector Tlonglong 4 32 32).
-  - reflexivity.
-  - lia.
-  - exists 5%N. reflexivity.
-  - exists 1%N. lia.
+  by apply (align_of_vector Tlonglong 4 32).
 Qed.
 
 Lemma align_of_m256i_u {σ : genv} :
   align_of (σ:=σ) Tm256i_u = Some 1%N.
 Proof.
-  apply (align_of_vector Tlonglong 4 1 32).
-  - reflexivity.
-  - lia.
-  - exists 0%N. reflexivity.
-  - exists 32%N. lia.
+  by apply (align_of_realigned 1 Tm256i 32).
 Qed.
 
 Lemma aligned_ptr_ty_uchar_m256i_u {σ : genv} (p : ptr) :
@@ -135,6 +127,7 @@ End with_cpp.
   vec256_wf_shuffle
   vec256_wf_blendv
   vec256_wf_and
+  vec256_wf_andnot
   vec256_wf_or
   vec256_wf_xor
   vec128_wf_castsi256_si128

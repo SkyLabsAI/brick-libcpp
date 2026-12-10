@@ -67,3 +67,23 @@ __m256i bswap_256(__m256i v) {
             0x0001020304050607LL,
             0x08090a0b0c0d0e0fLL));
 }
+
+__attribute__((target("avx2")))
+void store_256(uint8_t *const out, __m256i const v) {
+    _mm256_storeu_si256(reinterpret_cast<__m256i_u *>(out), v);
+}
+
+__attribute__((target("avx2")))
+__m256i andnot_256(__m256i const a, __m256i const b) {
+    return _mm256_andnot_si256(a, b);
+}
+
+__attribute__((target("avx2")))
+uint32_t movemask_32(__m256i const v) {
+    return static_cast<uint32_t>(_mm256_movemask_epi8(v));
+}
+
+__attribute__((target("avx2")))
+__m256i shuffle_halves_256(__m256i const a, __m256i const mask) {
+    return _mm256_shuffle_epi8(a, mask);
+}
