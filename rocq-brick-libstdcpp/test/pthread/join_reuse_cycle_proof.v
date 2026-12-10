@@ -134,7 +134,7 @@ Section with_cpp.
   (** [reference_to] has no [LocalWith procTI] instance, so threads receive the facts it is
       built from, and rebuild it with [reference_to_intro]. *)
   Definition refL (ty : type) (p : ptr) : mpred :=
-    strict_valid_ptr p ** has_type (Vptr p) (Tptr ty).
+    p |-> svalidR ** has_type (Vptr p) (Tptr ty).
 
   #[local] Hint Opaque refL : sl_opacity.
   #[local] Instance refL_persistent ty p : Persistent (refL ty p).

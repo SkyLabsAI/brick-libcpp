@@ -23,8 +23,8 @@ Section proc_objective_axiom.
       LocalWithR procTI (derivationR n path q).
   #[global] Declare Instance type_ptr_pd_local_weakly_obj p ty :
       LocalWith procTI (type_ptr ty p).
-  #[global] Declare Instance valid_ptr_pd_local_weakly_obj p ty :
-      LocalWith procTI (_valid_ptr ty p).
+  #[global] Declare Instance _validR_pd_local_obj ty :
+      LocalWithR procTI (_validR ty).
   #[global] Declare Instance anyR_pd_local_weakly_obj ty q :
       LocalWithR procTI (anyR ty q).
   #[global] Declare Instance has_type_pd_weakly_obj v ty :
@@ -37,13 +37,6 @@ Declare Module Export PROC_OBJECTIVE_AXIOM : PROC_OBJECTIVE_AXIOM_TYPE.
 Section derived_local_withR.
   Context `{Σ : !cpp_logic ti Σ0, σ : genv, !HasStdThreads Σ}.
   Implicit Types p : ptr.
-
-  #[global] Instance validR_pd_local_obj :
-    LocalWithR procTI validR.
-  Proof.
-    rewrite LocalWithR_iff_LocalWith_at => p.
-    rewrite _at_validR; apply _.
-  Qed.
 
   #[global] Instance tptsto_fuzzyR_pd_local_obj ty q v :
     LocalWithR procTI (tptsto_fuzzyR ty q v).

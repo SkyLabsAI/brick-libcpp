@@ -292,7 +292,7 @@ NES.Begin std.
         [| (i ≤ j)%Z |] ∗
         [| is_Some (size_of σ ty) |]  **
         [| rangeZ i j = xs |]  **
-        valid_ptr (basep .[ ty ! j ]) **
+        (basep .[ ty ! j ]) |-> validR **
         [∗ list] idx ∈ xs, type_ptr ty (basep .[ ty ! idx ]).
     #[global] Arguments array_spine _ _ _ _ !xs _ / : assert.
     #[global] Arguments array_spine : simpl never.
@@ -314,14 +314,14 @@ NES.Begin std.
 
 
       #[global] Instance array_spine_obs_valid_r q s0 ps s1 :
-        Observe (valid_ptr (deref s1)) (array_spine q s0 ps s1).
+        Observe ((deref s1) |-> validR) (array_spine q s0 ps s1).
       Proof.
         rewrite /array_spine.
         by iIntros "(%Hij & ? & ? & #A & B) !>".
       Qed.
 
       #[global] Instance array_spine_obs_valid_l q s0 ps s1 :
-        Observe (valid_ptr (deref s0)) (array_spine q s0 ps s1).
+        Observe ((deref s0) |-> validR) (array_spine q s0 ps s1).
       Proof.
         rewrite /array_spine.
         case: ps.
@@ -344,7 +344,7 @@ NES.Begin std.
           -|-
           [| (i ≤ j)%Z |] ∗
           [| is_Some (size_of σ ty) |]  **
-          valid_ptr (basep .[ ty ! j ]) **
+          (basep .[ ty ! j ]) |-> validR **
           [∗ list] idx; p ∈ rangeZ i j ; ps, [| p = idx |] ∗ type_ptr ty (basep .[ ty ! p ]).
       Proof.
         rewrite /array_spine.
@@ -365,7 +365,7 @@ NES.Begin std.
       Qed.
 
       #[global] Instance array_spine_obs_valid q i j k ps (Hbounds : SolveArith (i ≤ j ≤ k)) :
-        Observe (valid_ptr (basep .[ ty ! j ])) (array_spine q i ps k).
+        Observe ((basep .[ ty ! j ]) |-> validR) (array_spine q i ps k).
       Proof.
         case: Hbounds => [] [Hij Hjk].
         have /Zle_lt_or_eq [Hlt|->] : j ≤ k by lia.
@@ -471,7 +471,7 @@ NES.Begin std.
         - iIntros "A".
           iDestruct (array_spine_obs_len with "A") as %Hlen.
           move: Hlen; rewrite lengthN_app N2Z.inj_add => Hlen.
-          iDestruct (observe_elim (valid_ptr (basep .[ ty ! i + lengthZ xs0 ])) with "A") as "[A #?]".
+          iDestruct (observe_elim ((basep .[ ty ! i + lengthZ xs0 ]) |-> validR) with "A") as "[A #?]".
           rewrite array_spine_unfold big_sepL2_app_r_inv.
           iDestruct "A" as (?) "(#Hsize & #Hvalid & %ys0 & %ys1 & %Hys & A & B)".
           iDestruct (big_sepL2_lengthZ with "A") as %Hlen0.
@@ -520,7 +520,7 @@ NES.Begin std.
       Proof.
         apply observe_both with (p := i ≤ j); [> apply _ .. | move => ?].
         rewrite array_sliceR.unlock arrayR_eq/arrayR_def arrR_eq/arrR_def.
-        rewrite !(_at_sep,_at_only_provable,_at_offsetR,_at_big_sepL,_at_validR).
+        rewrite !(_at_sep,_at_only_provable,_at_offsetR,_at_big_sepL).
         split'.
         - iIntros "A".
           rewrite array_spine_unfold.
@@ -584,7 +584,7 @@ NES.Begin std.
       (* NOTE: This hint loses all [type_ptr] of the [ptr]s in [ps] but they are typically available
          through the array *)
       Lemma array_spine_collect q begp ps endp :
-        array_spine q begp ps endp |-- valid_ptr (deref endp).
+        array_spine q begp ps endp |-- (deref endp) |-> validR.
       Proof.
         iIntros "A".
         iDestruct (array_spine_obs_valid_r with "A") as "#$".
