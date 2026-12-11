@@ -321,7 +321,10 @@ Section with_cpp.
           std.vector.iterator.specs true "unsigned" alloc_uint **
           std.vector.iterator.specs false "int" alloc_int **
           std.vector.iterator.specs true "int" alloc_int **
-          std.vector.iterator.iter_to_const "int" alloc_int **
+          (* The proofs use one of these two, as the libstdc++ version
+             requires; see [iter_to_const]. *)
+          std.vector.iterator.iter_to_const (targs := [Atype Tvoid]) "int" alloc_int **
+          std.vector.iterator.iter_to_const (targs := []) "int" alloc_int **
           std.find_spec (std.vector.iterator.T "int") "int" source **
           std.allocator.specs "int" **
           std.cassert.specs)

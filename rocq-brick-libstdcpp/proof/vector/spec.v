@@ -360,11 +360,21 @@ NES.Begin std.
         #[global] Existing Instance iter_op_plus_SpecFor.
 
         (** The converting constructor from <<iterator>> to <<const_iterator>>,
-            a constructor template of <<__normal_iterator>> in libstdc++. *)
-        Definition iter_to_const ty alloc_ty :=
+            a constructor template of <<__normal_iterator>> in libstdc++.
+
+            The template arguments of the constructor change with the
+            libstdc++ version. Before GCC 15, the constructor is
+            <<template<typename _Iter, typename = __convertible_from<_Iter>>>>,
+            thus its arguments are <<int*, void>> for a vector of <<int>>.
+            In GCC 15 with concepts (C++20), it is
+            <<template<typename _Iter> requires ...>>, thus its argument is
+            only <<int*>>. The implicit argument [targs] holds the template
+            arguments after the first: [[Atype Tvoid]] or [[]]. It is implicit
+            so that goals print the same with the two versions. *)
+        Definition iter_to_const {targs : list temp_arg} ty alloc_ty :=
           let argty := Tref (Tconst (T_base false ty alloc_ty)) in
           _global (Ninst (Nscoped (N_base true ty alloc_ty) (Nctor [argty]))
-                     [Atype (Tptr ty); Atype Tvoid])
+                     (Atype (Tptr ty) :: targs))
           |-> unmaterialized_specR (tCtor (N_base true ty alloc_ty) [argty]) (
             \this this
             \arg{otherp} "" (Vptr otherp)
@@ -373,7 +383,7 @@ NES.Begin std.
             \post this |-> R_base true ty alloc_ty 1$m basep i).
         #[global] Hint Opaque iter_to_const : sl_opacity.
         #[global] Arguments iter_to_const : simpl never.
-        Definition iter_to_const_SpecFor := RegisterSpec iter_to_const.
+        Definition iter_to_const_SpecFor := RegisterSpec (@iter_to_const).
         #[global] Existing Instance iter_to_const_SpecFor.
 
         Definition iter_op_eq const ty alloc_ty :=
