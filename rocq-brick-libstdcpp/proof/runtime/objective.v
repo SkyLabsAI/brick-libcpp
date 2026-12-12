@@ -15,12 +15,12 @@ Module Type PROC_OBJECTIVE_AXIOM_TYPE.
 Section proc_objective_axiom.
   Context `{Σ : !cpp_logic ti Σ0, σ : genv, !HasStdThreads Σ}.
 
-  #[global] Declare Instance tptsto_pd_local_weakly_obj p ty q a :
-      LocalWith procTI (tptsto ty q p a).
+  #[global] Declare Instance tptstoR_pd_local_obj ty q v :
+      LocalWithR procTI (tptstoR ty q v).
   #[global] Declare Instance padding_pd_local_weakly_obj q cls :
       LocalWithR procTI (structR cls q).
-  #[global] Declare Instance mdc_path_pd_local_weakly_obj n path q p :
-      LocalWith procTI (mdc_path n path q p).
+  #[global] Declare Instance derivationR_pd_local_obj n path q :
+      LocalWithR procTI (derivationR n path q).
   #[global] Declare Instance type_ptr_pd_local_weakly_obj p ty :
       LocalWith procTI (type_ptr ty p).
   #[global] Declare Instance valid_ptr_pd_local_weakly_obj p ty :
@@ -45,13 +45,6 @@ Section derived_local_withR.
     rewrite _at_validR; apply _.
   Qed.
 
-  #[global] Instance tptstoR_pd_local_obj ty q v :
-    LocalWithR procTI (tptstoR ty q v).
-  Proof.
-    rewrite LocalWithR_iff_LocalWith_at => p.
-    rewrite _at_tptstoR; apply _.
-  Qed.
-
   #[global] Instance tptsto_fuzzyR_pd_local_obj ty q v :
     LocalWithR procTI (tptsto_fuzzyR ty q v).
   Proof.
@@ -73,10 +66,6 @@ Section derived_local_withR.
   #[global] Instance type_ptrR_pd_local_obj ty :
     LocalWithR procTI (type_ptrR ty).
   Proof. rewrite type_ptrR_eq /type_ptrR_def. apply _. Qed.
-
-  #[global] Instance derivationR_pd_local_obj n path q :
-    LocalWithR procTI (derivationR n path q).
-  Proof. rewrite derivationR.unlock. apply _. Qed.
 
   (** TODO: allow references to list in assumptions:
       << (∀ i x, xs !! i = Some x -> LocalWithR procTI (Rs x)) >>
