@@ -428,6 +428,7 @@ NES.Begin std.
         Definition specs const ty alloc_ty :=
           iter_default_ctor const ty alloc_ty **
           iter_copy_ctor const ty alloc_ty **
+          iter_move_ctor const ty alloc_ty **
           iter_dtor const ty alloc_ty **
           iter_move_assign const ty alloc_ty **
           iter_deref const ty alloc_ty **
