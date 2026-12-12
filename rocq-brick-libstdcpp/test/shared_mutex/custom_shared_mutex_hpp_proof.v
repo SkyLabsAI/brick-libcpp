@@ -429,10 +429,6 @@ Module CustomSharedMutexPreds <: SHARED_MUTEX_PREDS.
       Observe (type_ptrR cpp_ty) (R g q P).
   Proof. rewrite /R /cpp_ty. apply _. Qed.
 
-  #[local] Instance at_WeaklyObjective `{Σ : cpp_logic}
-      (p : ptr) (R : Rep) `{!WeaklyObjective (R p)} :
-      WeaklyObjective (p |-> R).
-  Proof. rewrite INTERNAL._at_eq. apply _. Qed.
   #[global] Instance mutex_inv_WeaklyObjective
       `{Σ : cpp_logic, MUTEX_SETS : !mutex_set_G Σ, !G Σ} {σ : genv} this g P
       `{!forall qP, Objective (P qP)} : WeaklyObjective (mutex_inv this g P).

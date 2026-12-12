@@ -4,6 +4,7 @@
  */
 #pragma once
 #include <atomic>
+#include <cerrno>
 
 /*
 A spinlock behind the C calling convention of glibc's default pthread mutex.
@@ -23,8 +24,6 @@ std::mutex uses. Unlike MyMutex, it does not record its owner: the contracts
 track ownership in ghost state only.
 */
 
-#define MY_EBUSY 16 /* EBUSY on Linux */
-
 struct my_mutex_t {
   std::atomic<int> m_lock{0};
 
@@ -40,7 +39,7 @@ inline int my_mutex_lock(my_mutex_t *m) {
 
 inline int my_mutex_trylock(my_mutex_t *m) {
   if (m->m_lock.exchange(1))
-    return MY_EBUSY;
+    return EBUSY;
   return 0;
 }
 

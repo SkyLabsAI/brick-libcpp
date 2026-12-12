@@ -124,4 +124,11 @@ Section weakly_objective.
     intros HP i j Hji. apply: (local_with procTI P).
     symmetry. exact: (mlens_get_mono procTI _ _ Hji).
   Qed.
+
+  Lemma LocalWithR_procTI_weakly_objectiveR (R : Rep) :
+    LocalWithR procTI R → WeaklyObjectiveR R.
+  Proof.
+    rewrite LocalWithR_monPred_at WeaklyObjectiveR_monPred_at => HR p.
+    exact: LocalWith_procTI_weakly_objective.
+  Qed.
 End weakly_objective.
