@@ -4,7 +4,9 @@
   _Σ : gFunctors
   Σ : cpp_logic thread_info _Σ
   σ : genv
-  _H_ : source ⊧ σ
+  m : translation_unit
+  _H_ : sub_module vm_computed_minimized_translation_unit m
+  _H_0 : vm_computed_minimized_translation_unit ⊧ σ
   _PostPred_ : ptr → mpred
   s_addr, p : ptr
   qn : cQp.t
@@ -15,7 +17,7 @@
     (Vptr p)
   _x_1 : valid<"unsigned long"> (Vn (N.ones 64))
   ============================
-  _ : denoteModule source
+  _ : denoteModule vm_computed_minimized_translation_unit
   _ : type_ptr
         "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"
         p

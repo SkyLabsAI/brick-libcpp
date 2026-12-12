@@ -4,20 +4,22 @@
   _Σ : gFunctors
   Σ : cpp_logic thread_info _Σ
   σ : genv
-  _H_ : source ⊧ σ
+  m : translation_unit
+  _H_ : sub_module vm_computed_minimized_translation_unit m
+  _H_0 : vm_computed_minimized_translation_unit ⊧ σ
   _PostPred_ : ptr → mpred
   PostCond : PostCondition
   a_addr, _x_0 : ptr
   GUARDS : GWs.GUARDS
-  _H_0 : 0 ≤ 1
-  _H_1 : list.ListSizeZ [97%N] (1 - 0)
-  _H_2 : 0 < 1
+  _H_1 : 0 ≤ 1
+  _H_2 : list.ListSizeZ [97%N] (1 - 0)
+  _H_3 : 0 < 1
   _x_ : valid<"char"> (Vchar 97)
   p : ptr
   _x_1 : Qp
   _x_2 : cstring.WF "a"
   ============================
-  _ : denoteModule source
+  _ : denoteModule vm_computed_minimized_translation_unit
   _ : strncmp_spec
   _ : a_addr |-> typed_sliceR "char" 0 1
   _ : type_ptr "char[1]" a_addr
@@ -41,20 +43,22 @@
   _Σ : gFunctors
   Σ : cpp_logic thread_info _Σ
   σ : genv
-  _H_ : source ⊧ σ
+  m : translation_unit
+  _H_ : sub_module vm_computed_minimized_translation_unit0 m
+  _H_0 : vm_computed_minimized_translation_unit0 ⊧ σ
   _PostPred_ : ptr → mpred
   PostCond : PostCondition
   a_addr, _x_0 : ptr
   GUARDS : GWs.GUARDS
-  _H_0 : 0 ≤ 1
-  _H_1 : list.ListSizeZ [97%N] (1 - 0)
-  _H_2 : 0 < 1
+  _H_1 : 0 ≤ 1
+  _H_2 : list.ListSizeZ [97%N] (1 - 0)
+  _H_3 : 0 < 1
   _x_ : valid<"char"> (Vchar 97)
   p : ptr
   _x_1 : Qp
   _x_2 : cstring.WF "a"
   ============================
-  _ : denoteModule source
+  _ : denoteModule vm_computed_minimized_translation_unit0
   _ : strncmp_spec
   _ : a_addr |-> typed_sliceR "char" 0 1
   _ : type_ptr "char[1]" a_addr
