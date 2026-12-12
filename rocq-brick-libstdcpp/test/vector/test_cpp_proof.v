@@ -215,7 +215,7 @@ Section with_cpp.
       verify_spec.
       time "test_int_iter_ok" go.
     Qed.
-    Definition test_int_iter_B := [LINK] test_int_iter_ok.
+    Definition test_int_iter_B := [LINK source] test_int_iter_ok.
     #[local] Hint Resolve test_int_iter_B : sl_opacity.
 
     #[local] Hint Resolve prim.primR_aggressiveC : sl_opacity.
@@ -225,7 +225,7 @@ Section with_cpp.
       verify_spec.
       time "test_for_each_ok" go.
     Qed.
-    Definition test_for_each_B := [LINK] test_for_each_ok.
+    Definition test_for_each_B := [LINK source] test_for_each_ok.
     #[local] Hint Resolve test_for_each_B : sl_opacity.
 
     Lemma sum_ok : verify[ source ] sum_spec.
@@ -251,7 +251,7 @@ Section with_cpp.
       { go. }
       go.
     Qed.
-    Definition sum_B := [LINK] sum_ok.
+    Definition sum_B := [LINK source] sum_ok.
     #[local] Hint Resolve sum_B : sl_opacity.
 
     Lemma test_basic_ok : verify[ source ] test_basic.
@@ -259,7 +259,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition test_basic_B := [LINK] test_basic_ok.
+    Definition test_basic_B := [LINK source] test_basic_ok.
     #[local] Hint Resolve test_basic_B : sl_opacity.
 
     Lemma test_alloc_ctor_ok : verify[ source ] test_alloc_ctor.
@@ -268,7 +268,7 @@ Section with_cpp.
       go.
       iExists (). iFrame. iIntros "?". go.
     Qed.
-    Definition test_alloc_ctor_B := [LINK] test_alloc_ctor_ok.
+    Definition test_alloc_ctor_B := [LINK source] test_alloc_ctor_ok.
     #[local] Hint Resolve test_alloc_ctor_B : sl_opacity.
 
     Lemma test_aggregate_ok : verify[ source ] test_aggregate.
@@ -276,7 +276,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition test_aggregate_B := [LINK] test_aggregate_ok.
+    Definition test_aggregate_B := [LINK source] test_aggregate_ok.
     #[local] Hint Resolve test_aggregate_B : sl_opacity.
 
     Lemma test_erase_ok : verify[ source ] test_erase.
@@ -284,7 +284,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition test_erase_B := [LINK] test_erase_ok.
+    Definition test_erase_B := [LINK source] test_erase_ok.
     #[local] Hint Resolve test_erase_B : sl_opacity.
 
     Lemma test_data_empty_ok : verify[ source ] test_data_empty.
@@ -292,7 +292,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition test_data_empty_B := [LINK] test_data_empty_ok.
+    Definition test_data_empty_B := [LINK source] test_data_empty_ok.
     #[local] Hint Resolve test_data_empty_B : sl_opacity.
 
     Lemma test_ok : verify[ source ] test_spec.
@@ -300,7 +300,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition test_B := [LINK] test_ok.
+    Definition test_B := [LINK source] test_ok.
     #[local] Hint Resolve test_B : sl_opacity.
 
     Lemma main_ok : verify[ source ] main.
@@ -309,7 +309,7 @@ Section with_cpp.
       go.
     Qed.
 
-    Definition main_B := [LINK] main_ok.
+    Definition main_B := [LINK source] main_ok.
     #[local] Hint Resolve main_B : sl_opacity.
 
     (* glue all the proofs together *)

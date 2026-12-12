@@ -119,7 +119,7 @@ Section with_cpp.
 
     Lemma il_size_ok : verify[ source ] il_size_spec.
     Proof using MOD. verify_spec. go. Qed.
-    Definition il_size_B := [LINK] il_size_ok.
+    Definition il_size_B := [LINK source] il_size_ok.
     #[local] Hint Resolve il_size_B : sl_opacity.
 
     (** [array_sliceR_cons] is deliberately not a registered hint -- automation
@@ -131,14 +131,14 @@ Section with_cpp.
       (* give the payload back: the same split, run backwards *)
       rewrite array_sliceR_cons offset_ptr_sub_0 //. go.
     Qed.
-    Definition il_first_B := [LINK] il_first_ok.
+    Definition il_first_B := [LINK source] il_first_ok.
     #[local] Hint Resolve il_first_B : sl_opacity.
 
     Lemma use_size_ok : verify[ source ] use_size_spec.
     Proof using MOD.
       verify_spec. go.
     Qed.
-    Definition use_size_B := [LINK] use_size_ok.
+    Definition use_size_B := [LINK source] use_size_ok.
     #[local] Hint Resolve use_size_B : sl_opacity.
 
     (** Construct a list *and* read an element of it: the spine is a freshly
@@ -155,7 +155,7 @@ Section with_cpp.
          hand. *)
       iExists (cQp.m 1), [8; 9]. go.
     Qed.
-    Definition use_first_B := [LINK] use_first_ok.
+    Definition use_first_B := [LINK source] use_first_ok.
     #[local] Hint Resolve use_first_B : sl_opacity.
 
     (** As [il_first_ok], for each list. *)
@@ -166,7 +166,7 @@ Section with_cpp.
       (* give the payloads back: the same splits, run backwards *)
       rewrite !array_sliceR_cons !offset_ptr_sub_0 //. go.
     Qed.
-    Definition il_first2_B := [LINK] il_first2_ok.
+    Definition il_first2_B := [LINK source] il_first2_ok.
     #[local] Hint Resolve il_first2_B : sl_opacity.
 
     (** Two backing arrays with the same values. Each one comes with its own
@@ -178,7 +178,7 @@ Section with_cpp.
       (* As in [use_first_ok], for each list. *)
       iExists (cQp.m 1), [2; 3], (cQp.m 1), [2; 3]. go.
     Qed.
-    Definition use_two_B := [LINK] use_two_ok.
+    Definition use_two_B := [LINK source] use_two_ok.
     #[local] Hint Resolve use_two_B : sl_opacity.
 
     (** A backing array with a runtime value uses the same rule. *)
@@ -188,19 +188,19 @@ Section with_cpp.
       (* As in [use_first_ok]. *)
       iExists (cQp.m 1), [2]. go.
     Qed.
-    Definition use_runtime_B := [LINK] use_runtime_ok.
+    Definition use_runtime_B := [LINK source] use_runtime_ok.
     #[local] Hint Resolve use_runtime_B : sl_opacity.
 
     (** The constructor body is just <<n(l.size())>>, so this is [il_size_ok]
         with the result stored into a field. *)
     Lemma boxed_ctor_ok : verify[ source ] boxed_ctor_spec.
     Proof using MOD. verify_spec. go. Qed.
-    Definition boxed_ctor_B := [LINK] boxed_ctor_ok.
+    Definition boxed_ctor_B := [LINK source] boxed_ctor_ok.
     #[local] Hint Resolve boxed_ctor_B : sl_opacity.
 
     Lemma boxed_dtor_ok : verify[ source ] boxed_dtor_spec.
     Proof using MOD. verify_spec. go. Qed.
-    Definition boxed_dtor_B := [LINK] boxed_dtor_ok.
+    Definition boxed_dtor_B := [LINK source] boxed_dtor_ok.
     #[local] Hint Resolve boxed_dtor_B : sl_opacity.
 
     (** <<Boxed b{1, 2, 3};>>: the braced-init-list becomes the backing array of
@@ -210,7 +210,7 @@ Section with_cpp.
     Proof using MOD.
       verify_spec. go.
     Qed.
-    Definition use_ctor_B := [LINK] use_ctor_ok.
+    Definition use_ctor_B := [LINK source] use_ctor_ok.
     #[local] Hint Resolve use_ctor_B : sl_opacity.
 
     (** The client specifications, discharged from the <<std::initializer_list>>

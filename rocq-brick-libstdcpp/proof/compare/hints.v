@@ -139,11 +139,21 @@ Section with_cpp.
         end in
       bool_decide (res_to_type <$> args = const (Some ty) <$> args).
 
-    Lemma wp_init_binop_spaceship_stdlib_hint e1 e2 ty te1 (addr : ptr) cls Q
-      (Hsubmod : ModuleLe inc_compare_cpp.source tu) :
+    (** A minimized unit may contain just one comparison category. Check only
+        the copy constructor used to materialize this comparison's result. *)
+    Definition CheckCmpCtor (te1 : type) : Prop :=
+      match te1 with
+      | Tnum _ _ => invoke.CheckCtorCallOf tu std.compare.strong_ordering_copy_ctor
+      | Tfloat_ _ => invoke.CheckCtorCallOf tu std.compare.partial_ordering_copy_ctor
+      | _ => False
+      end.
+    Existing Class CheckCmpCtor.
+
+    Lemma wp_init_binop_spaceship_stdlib_hint e1 e2 ty te1 (addr : ptr) cls Q :
       (drop_qualifiers (type_of e1), drop_qualifiers (type_of e2), snd (decompose_type ty)) =[Vm]=> (te1, te1, Tnamed cls) ->
       (Tnamed <$> cmp_expected_cls te1) =[Vm]=> Some ty ->
       wp_init_binop_spaceship_stdlib_hint_typecheck ty te1 cls =[Vm]=> true ->
+      CheckCmpCtor te1 ->
       (letI* '(v1, v2), free := eval2 (evaluation_order.order_of (language_version tu) OOSpaceship)
         (wp_operand e1) (wp_operand e2) in
       cmp_res te1 v1 v2 addr
@@ -151,12 +161,7 @@ Section with_cpp.
         (Q ((1 >*> 1) >*> free)))
     |-- wp_init ty addr (Ebinop Bcmp e1 e2 ty) Q.
     Proof.
-      have ?: invoke.CheckCtorCallOf tu std.compare.strong_ordering_copy_ctor
-        by apply: (invoke.sub_module_preserve_CheckCtorCall (module_le_true Hsubmod)).
-      have ?: invoke.CheckCtorCallOf tu std.compare.partial_ordering_copy_ctor
-        by apply: (invoke.sub_module_preserve_CheckCtorCall (module_le_true Hsubmod)).
-
-      rewrite /cmp_expected_cls !RedEq_eq_iff; intros ?? Htype.
+      rewrite /cmp_expected_cls /CheckCmpCtor !RedEq_eq_iff; intros ?? Htype ?.
       clear Htype. (* actual typechecking's trivial. *)
       rewrite -wp_init_binop_spaceship /=; last congruence.
       destruct (decompose_type ty) eqn:?; simplify_eq/=.
@@ -184,6 +189,8 @@ Section with_cpp.
   End with_resolve.
 End with_cpp.
 
+#[export] Hint Extern 0 (CheckCmpCtor _ _) =>
+  unfold CheckCmpCtor; apply _ : typeclass_instances.
 #[export] Hint Resolve wp_init_binop_spaceship_stdlib_hint_B | 150 : db_skylabs_wp.
 
 (** <<return x;>> for a local [x] of a comparison category type, for example
