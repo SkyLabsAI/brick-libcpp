@@ -332,37 +332,64 @@ Module atomic_specs (Import atomic : ATOMIC_PREDS).
     End with_binop.
   End with_ty.
 
-  (* Overflow on atomic integers is _defined_ behavior; reuse [atomic_eval] as
+  (* Overflow on atomic integers is _defined_ behavior; reuse [atomic_eval_abi] as
   functional model. *)
   Definition num_plusplus {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     UnOp (Tnum sz sgn) Z OOPlusPlus :=
-  {| atomic_un_op := Reduce atomic_eval sz sgn Z.add 1 |}.
+  {| atomic_un_op := Reduce atomic_eval_abi info sz sgn Z.add 1 |}.
 
   Definition num_minusminus {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     UnOp (Tnum sz sgn) Z OOMinusMinus :=
-  {| atomic_un_op := Reduce atomic_eval sz sgn Z.add (-1) |}.
+  {| atomic_un_op := Reduce atomic_eval_abi info sz sgn Z.add (-1) |}.
 
   Definition num_add {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     BinOp (Tnum sz sgn) (Tnum sz sgn) Z Z OOPlusEqual "fetch_add" :=
-  {| atomic_bin_op := Reduce atomic_eval sz sgn Z.add |}.
+  {| atomic_bin_op := Reduce atomic_eval_abi info sz sgn Z.add |}.
   (* TODO character types? *)
 
   (** TODO fix overflow handling. *)
   Definition num_sub {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     BinOp (Tnum sz sgn) (Tnum sz sgn) Z Z OOMinusEqual "fetch_sub" :=
-  {| atomic_bin_op := Reduce atomic_eval sz sgn Z.sub |}.
+  {| atomic_bin_op := Reduce atomic_eval_abi info sz sgn Z.sub |}.
 
   Definition num_bor {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     BinOp (Tnum sz sgn) (Tnum sz sgn) Z Z OOPipeEqual "fetch_or" :=
-  {| atomic_bin_op := Reduce atomic_eval sz sgn Z.lor |}.
+  {| atomic_bin_op := Reduce atomic_eval_abi info sz sgn Z.lor |}.
 
   Definition num_band {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     BinOp (Tnum sz sgn) (Tnum sz sgn) Z Z OOAmpEqual "fetch_and" :=
-  {| atomic_bin_op := Reduce atomic_eval sz sgn Z.land |}.
+  {| atomic_bin_op := Reduce atomic_eval_abi info sz sgn Z.land |}.
 
   Definition num_bxor {σ : genv} {sz sgn} {info} {HA : GenvAbiFor σ sz info} :
     BinOp (Tnum sz sgn) (Tnum sz sgn) Z Z OOCaretEqual "fetch_xor" :=
-  {| atomic_bin_op := Reduce atomic_eval sz sgn Z.lxor |}.
+  {| atomic_bin_op := Reduce atomic_eval_abi info sz sgn Z.lxor |}.
+
+  (** [UnOp] and [BinOp] do not mention [σ], and the search for [GenvAbiFor]
+      needs [σ]. Thus the hints find [σ] first. The patterns do not
+      select the operation: the model type and the operation can be
+      unknown in the goal, and [refine] rejects an instance that does not
+      fit. *)
+  #[global] Hint Extern 0 (UnOp (Tnum ?sz ?sgn) _ _) =>
+    let σ := constr:(_ : genv) in
+    notypeclasses refine (@num_plusplus σ sz sgn _ _) : typeclass_instances.
+  #[global] Hint Extern 0 (UnOp (Tnum ?sz ?sgn) _ _) =>
+    let σ := constr:(_ : genv) in
+    notypeclasses refine (@num_minusminus σ sz sgn _ _) : typeclass_instances.
+  #[global] Hint Extern 0 (BinOp (Tnum ?sz ?sgn) _ _ _ _ _) =>
+    let σ := constr:(_ : genv) in
+    notypeclasses refine (@num_add σ sz sgn _ _) : typeclass_instances.
+  #[global] Hint Extern 0 (BinOp (Tnum ?sz ?sgn) _ _ _ _ _) =>
+    let σ := constr:(_ : genv) in
+    notypeclasses refine (@num_sub σ sz sgn _ _) : typeclass_instances.
+  #[global] Hint Extern 0 (BinOp (Tnum ?sz ?sgn) _ _ _ _ _) =>
+    let σ := constr:(_ : genv) in
+    notypeclasses refine (@num_bor σ sz sgn _ _) : typeclass_instances.
+  #[global] Hint Extern 0 (BinOp (Tnum ?sz ?sgn) _ _ _ _ _) =>
+    let σ := constr:(_ : genv) in
+    notypeclasses refine (@num_band σ sz sgn _ _) : typeclass_instances.
+  #[global] Hint Extern 0 (BinOp (Tnum ?sz ?sgn) _ _ _ _ _) =>
+    let σ := constr:(_ : genv) in
+    notypeclasses refine (@num_bxor σ sz sgn _ _) : typeclass_instances.
 
   (* TODO character types? *)
 
