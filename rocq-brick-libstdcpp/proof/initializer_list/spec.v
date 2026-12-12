@@ -71,10 +71,10 @@ NES.Begin std.
         NOTE the field names are libstdc++'s; this package specifies that
         implementation. Nothing outside this definition depends on them. *)
     sl.lock
-    Definition spineR `{Σ : cpp_logic, σ : genv} (ty : type) (q : cQp.t) (m : M) : Rep :=
+    Definition spineR `{Σ : cpp_logic, σ : genv} {info} `{!GenvAbi σ info} (ty : type) (q : cQp.t) (m : M) : Rep :=
       structR (N ty) q **
       _field (N ty .:: Nid "_M_array") |-> ptrR<Tconst ty> q m.(arrayp) **
-      _field (N ty .:: Nid "_M_len") |-> primR Tsize_t q (Vn m.(len)).
+      _field (N ty .:: Nid "_M_len") |-> primR (abi.size_t_type info) q (Vn m.(len)).
     #[only(cfracsplittable,type_ptr,lazy_unfold(global))] derive spineR.
 
     (** Spine and payload together, for a known backing array.
@@ -95,6 +95,7 @@ NES.Begin std.
 
     Section with_cpp.
       Context `{Σ : cpp_logic, σ : genv}.
+      Context {info} `{!GenvAbi σ info}.
       Context (ty : type).
 
       #[local] Abbreviation spineR := (spineR ty).
