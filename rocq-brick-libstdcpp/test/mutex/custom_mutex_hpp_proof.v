@@ -9,6 +9,7 @@ Require Import skylabs.brick.libstdcpp.mutex.spec.mutex.
 Require Import skylabs.brick.libstdcpp.mutex.requirements.
 Require Import skylabs.brick.libstdcpp.lib.lock_ghost2.
 Require Import skylabs.brick.libstdcpp.atomic.spec.
+Require Import skylabs.brick.libstdcpp.test.atomic.layout.
 Require Import skylabs.brick.libstdcpp.cassert.spec.
 Require Import skylabs.brick.libstdcpp.thread.spec.
 NES.Open std.atomic.
@@ -437,9 +438,9 @@ Module custom_mutex.
     Hint Resolve bi_later_exist_F bi_later_sep_F : br_hints.
 
     #[program]
-    Definition do_exchange_C (p : ptr) :=
+    Definition do_exchange_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \using{thr} current_thread thr
       \consuming{g q P} p |-> IR g q P
       \consuming{qt} not_locked p g thr qt
@@ -452,7 +453,7 @@ Module custom_mutex.
                           \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M Hpre]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iDestruct "Hpre" as "(#Thr & IR & NL)".
       iEval (rewrite /IR _at_sep _at_as_Rep) in "IR".
       iDestruct "IR" as "(S & #CI & CO)".
@@ -493,9 +494,9 @@ Module custom_mutex.
     Hint Resolve do_exchange_C : sl_opacity.
 
     #[program]
-    Definition do_store_C (p : ptr) :=
+    Definition do_store_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \using{thr} current_thread thr
       \consuming{g q P} p |-> IR g q P
       \consuming P
@@ -507,7 +508,7 @@ Module custom_mutex.
       \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M Hpre]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iDestruct "Hpre" as "(#Thr & IR & P & Owner & Locked)".
       iEval (rewrite /IR _at_sep _at_as_Rep) in "IR".
       iDestruct "IR" as "(S & #CI & CO)".
@@ -535,9 +536,9 @@ Module custom_mutex.
     Hint Resolve do_store_C : sl_opacity.
 
     #[program]
-    Definition do_load_C (p : ptr) :=
+    Definition do_load_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \consuming{q (n : Z)} p |-> atomic.R "int" q n
       \proving{(K : Z -> mpred) (_ : IsExistential K)}
         std.atomic.do_load "int" (BASE p) K
@@ -546,7 +547,7 @@ Module custom_mutex.
       \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M ?]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       rewrite /std.atomic.do_load.
       iAcIntro. rewrite /commit_acc.
       iDestruct (fupd_mask_subseteq) as ">Y"; [ | iModIntro ]; eauto.
@@ -586,8 +587,8 @@ Module custom_mutex.
 
     Lemma mymutex_try_lock_proof : verify[source] try_lock_spec.
     Proof using MOD HAS_THREADS.
-      rewrite try_lock_spec_equiv_try_lock_spec_alt.
-      exact mymutex_try_lock_alt_proof.
+      intros m Hsub. rewrite try_lock_spec_equiv_try_lock_spec_alt.
+      exact (mymutex_try_lock_alt_proof m Hsub).
     Qed.
 
     Lemma mymutex_unlock_alt_proof : verify[source] unlock_spec_alt.
@@ -640,14 +641,14 @@ Module custom_mutex.
 
     Lemma mymutex_lock_proof : verify[source] lock_spec.
     Proof using MOD HAS_THREADS.
-      rewrite lock_spec_equiv_lock_spec_alt.
-      exact mymutex_lock_alt_proof.
+      intros m Hsub. rewrite lock_spec_equiv_lock_spec_alt.
+      exact (mymutex_lock_alt_proof m Hsub).
     Qed.
 
     Lemma mymutex_unlock_proof : verify[source] unlock_spec.
     Proof using MOD HAS_THREADS.
-      rewrite unlock_spec_equiv_unlock_spec_alt.
-      exact mymutex_unlock_alt_proof.
+      intros m Hsub. rewrite unlock_spec_equiv_unlock_spec_alt.
+      exact (mymutex_unlock_alt_proof m Hsub).
     Qed.
 
   End with_Σ.

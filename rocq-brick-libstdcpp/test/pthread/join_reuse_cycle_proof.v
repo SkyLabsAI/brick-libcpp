@@ -298,14 +298,14 @@ Section with_cpp.
     |-- test_spec.
   Proof using MOD.
     iIntros "(#M & #C & #J & #A & #G & #CC & #D & #E & #MA)".
-    iAssert take_st_spec as "#T". { iApply (take_st_ok with "M"). }
-    iAssert publish_spec as "#P". { iApply (publish_ok with "M"). }
-    iAssert load_failed_spec as "#L". { iApply (load_failed_ok with "M"). }
-    iAssert set_failed_spec as "#F". { iApply (set_failed_ok with "M"). }
-    iAssert y_spec as "#Y". { iApply (y_ok with "M"); iFrame "#". }
-    iAssert x_spec as "#X". { iApply (x_ok with "M"); iFrame "#". }
-    iAssert s_spec as "#S". { iApply (s_ok with "M"); iFrame "#". }
-    iApply (test_ok with "M"); iFrame "#".
+    iAssert take_st_spec as "#T". { iApply (take_st_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"). }
+    iAssert publish_spec as "#P". { iApply (publish_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"). }
+    iAssert load_failed_spec as "#L". { iApply (load_failed_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"). }
+    iAssert set_failed_spec as "#F". { iApply (set_failed_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"). }
+    iAssert y_spec as "#Y". { iApply (y_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"); iFrame "#". }
+    iAssert x_spec as "#X". { iApply (x_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"); iFrame "#". }
+    iAssert s_spec as "#S". { iApply (s_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"); iFrame "#". }
+    iApply (test_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"); iFrame "#".
   Qed.
 
 End with_cpp.
