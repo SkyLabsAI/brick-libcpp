@@ -87,7 +87,7 @@ Section with_cpp.
 
   (** Register the child's mutex namespace, then invoke the verified worker
       contract in that child's thread context. *)
-  Lemma worker_entry `{MOD : source ⊧ σ} g γ :
+  Lemma worker_entry g γ :
     double_incr_spec_body ** worker_start g γ |--
     ∀ child,
       MutexSets.my_mutexes child (coPset.CoPset ⊤) -*
