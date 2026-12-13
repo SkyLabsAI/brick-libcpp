@@ -17,9 +17,13 @@ Require Import skylabs.brick.libstdcpp.immintrin.inc_immintrin_cpp.
 Section with_cpp.
   Context `{Σ : cpp_logic, source ⊧ σ}.
 
-  (** Assumed specifications for 128-bit SSE2/SSSE3 and 256-bit AVX2 intrinsics
-      in [<immintrin.h>]. Target ISA availability (SSE2/SSSE3/AVX2) is an
-      external deployment/caller assumption and is not implied by
+  (** Specifications for 128-bit SSE2/SSSE3 and 256-bit AVX2 intrinsics in
+      [<immintrin.h>]. [_mm256_and_si256], [_mm256_andnot_si256],
+      [_mm256_or_si256], and [_mm256_xor_si256] are proved directly against
+      Clang's [<immintrin.h>] inline definitions in [proof/immintrin/proof.v];
+      the remaining compiler-builtin and vector-constructor/arithmetic wrappers
+      are assumed specifications. Target ISA availability (SSE2/SSSE3/AVX2) is
+      an external deployment/caller assumption and is not implied by
       [__builtin_cpu_supports] alone. *)
 
   cpp.spec "_mm256_loadu_si256(const __m256i_u *)" as mm256_loadu_si256_spec with (

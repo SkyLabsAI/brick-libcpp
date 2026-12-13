@@ -9,6 +9,7 @@ Require Import skylabs.auto.cpp.proof.
 Require Import skylabs.auto.cpp.tactics4.
 Require Import skylabs.auto.cpp.linking_proof.
 Require Import skylabs.brick.libstdcpp.immintrin.spec.
+Require Import skylabs.brick.libstdcpp.immintrin.proof.
 Require Import skylabs.brick.libstdcpp.test.immintrin.test_cpp.
 
 Set Warnings "+sl-transparent-constants".
@@ -590,16 +591,15 @@ Section with_cpp.
     movemask_32_ok_B
     shuffle_halves_256_ok_B : sl_opacity.
 
-  Theorem immintrin_test_specs_ok :
+  Theorem immintrin_test_specs_ok `{MOD_inc : inc_immintrin_cpp.source ⊧ σ} :
     denoteModule source **
+    denoteModule inc_immintrin_cpp.source **
     mm256_loadu_si256_spec **
     mm256_storeu_si256_spec **
     mm256_set1_epi8_spec **
     mm256_cmpeq_epi8_spec **
     mm256_sub_epi8_spec **
     mm256_cmpgt_epi8_spec **
-    mm256_andnot_si256_spec **
-    mm256_or_si256_spec **
     mm256_movemask_epi8_spec **
     mm256_shuffle_epi8_spec **
     mm256_setr_epi64x_spec **
