@@ -403,8 +403,8 @@ Section with_cpp.
   Lemma test_strrchr_ok : verify[source] "test_strrchr()".
   Proof.
     verify_spec; go.
-    all: simpl in *; normalize_ptrs; go.
-    all: by exfalso.
+    all: simpl in *; try solve [go; by exfalso].
+    all: normalize_ptrs; go; by exfalso.
   Qed.
 
   cpp.spec "test_strspn()" from source default.
