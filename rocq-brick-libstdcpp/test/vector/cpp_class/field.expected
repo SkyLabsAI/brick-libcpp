@@ -1,2 +1,7 @@
+Debug:
+elpi lets escape exception: Could not generate default_ctor_spec for 
+C++ name "Plain::Plain()"%cpp_name in translation unit source : 
+Could not construct a default value for T
+[elpi.synth.default-spec-skipped,elpi.synth,elpi,default]
 Plain.v : Plain.T → list Z
      : Plain.T → list Z
