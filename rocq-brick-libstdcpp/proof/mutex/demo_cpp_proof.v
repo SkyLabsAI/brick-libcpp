@@ -167,9 +167,9 @@ Section with_cpp.
       ⊢ C_transfer_int.
   Proof.
     work.
-    wapply transfer_ok.
-    wapply update_a_ok.
-    wapply update_b_ok.
+    wapply (transfer_ok source (is_module_le _)).
+    wapply (update_a_ok source (is_module_le _)).
+    wapply (update_b_ok source (is_module_le _)).
     work.
   Qed.
 

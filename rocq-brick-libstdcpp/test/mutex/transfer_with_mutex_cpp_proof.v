@@ -131,14 +131,38 @@ Section class_C.
   Next Obligation. work. Qed.
   #[local] Hint Resolve learn_balance_args_C : br_hints.
 
-  (** calls [f], gets post condition [Q], and change that to the desired post
-      condition [K]. *)
-  Definition balance_callback (cl : name) (f balance : ptr) (K : mpred) : mpred :=
-    ∀ Q : mpred, (K -* Q) -*
-      wp_minvoke_O source Direct (Qconst (Tnamed cl)) Tvoid
+  (** [C::call] supplies the code of the callback being invoked. The two
+      specializations need not share a translation unit. *)
+  Definition outer_module : translation_unit :=
+    vm_computed_minimized source [lambda_call outer_lambda].
+  Definition inner_module : translation_unit :=
+    vm_computed_minimized source [lambda_call inner_lambda].
+
+  Definition balance_callback (code : translation_unit) (cl : name) (f balance : ptr) (K : mpred) : mpred :=
+    ∀ Q : mpred, denoteModule code -* (K -* Q) -*
+      wp_minvoke_O code Direct (Qconst (Tnamed cl)) Tvoid
         (Tfunction (FunctionType Tvoid [Tref Tulong]))
         (lambda_call cl) f [Unmaterialized (Tref Tulong) (Vptr balance)] None
         (fun _ => Q).
+
+  (** The only temporary is a reference, so materialization does not
+      inspect the module. Weaken the module used to destroy it. *)
+  Local Lemma balance_callback_apply tu code cl f balance K Q
+      (Hle : ModuleLe code tu) :
+    denoteModule tu |-- balance_callback code cl f balance K -* (K -* Q) -*
+      wp_minvoke_O tu Direct (Qconst (Tnamed cl)) Tvoid
+        (Tfunction (FunctionType Tvoid [Tref Tulong]))
+        (lambda_call cl) f [Unmaterialized (Tref Tulong) (Vptr balance)] None
+        (fun _ => Q).
+  Proof.
+    rewrite (denoteModule_weaken _ _ (is_module_le Hle)) /balance_callback.
+    iIntros "M H K". iSpecialize ("H" $! Q with "M K").
+    rewrite !wp_minvoke_O.unlock /wp_minvoke /wp_materialize /=.
+    iIntros "Hty" (p) "Hp". iSpecialize ("H" with "Hty Hp").
+    iNext. iRevert "H". iApply wp_mfptr_frame.
+    iIntros (r). iApply interp_frame_strong; first exact (is_module_le Hle).
+    by iIntros "$".
+  Qed.
 
   #[local] Hint Opaque balance_callback std_recursive_mutex.do_lock
     std_recursive_mutex.do_unlock : sl_opacity.
@@ -146,7 +170,7 @@ Section class_C.
   (* The internal call spec exposes the lock handle, which is supposed to be 
      hidden to the client of [C]. We define [call_spec_body] later to hide
      that. *)
-  Definition account_call_internal_body (cl : name) : ptr -> WpSpec mpred val val :=
+  Definition account_call_internal_body (code : translation_unit) (cl : name) : ptr -> WpSpec mpred val val :=
     (\this this
      \arg{f} "f" (Vptr f)
      \persist type_ptr (Tnamed cl) f
@@ -154,16 +178,16 @@ Section class_C.
      \pre{K} std_recursive_mutex.do_lock (this ,, _field "C::mut")
        (g, (∃ args : balance_args,
          @tele_app balance_args (fun _ => mpred) (fun n : Z => this |-> account_balanceR n) args)%I)
-       (|={⊤}=> balance_callback cl f (this ,, _field "C::balance")
+       (|={⊤}=> balance_callback code cl f (this ,, _field "C::balance")
          (std_recursive_mutex.do_unlock (this ,, _field "C::mut")
            (g, (∃ args : balance_args,
              @tele_app balance_args (fun _ => mpred) (fun n : Z => this |-> account_balanceR n) args)%I) K))
      \post K).
 
   cpp.spec (account_call outer_lambda) as outer_call_internal_spec from source with
-    (\exact Reduce (account_call_internal_body outer_lambda)).
+    (\exact Reduce (account_call_internal_body outer_module outer_lambda)).
   cpp.spec (account_call inner_lambda) as inner_call_internal_spec from source with
-    (\exact Reduce (account_call_internal_body inner_lambda)).
+    (\exact Reduce (account_call_internal_body inner_module inner_lambda)).
 
   (** The callback invocation is supplied by the precondition, so verification
       does not need a separate global specification for its operator(). *)
@@ -178,8 +202,7 @@ Section class_C.
                iMod "Hcallback" as "Hcallback"
               | progress go1; open_callback] in
       open_callback; go;
-      iEval (rewrite /balance_callback) in "Hcallback";
-      iApply ("Hcallback" with "[-]"); go;
+      iApply (balance_callback_apply with "[#$] Hcallback [-]"); go;
       iExists q, K; go
     end.
 
@@ -191,7 +214,7 @@ Section class_C.
 
   (** call() is a wrapper for function [f] that takes the sequential ownership
       of the balance and returns an updated one. *)
-  Definition call_spec_body (cl : name) : ptr -> WpSpec mpred val val :=
+  Definition call_spec_body (code : translation_unit) (cl : name) : ptr -> WpSpec mpred val val :=
     (\this this
      \arg{f} "f" (Vptr f)
      \persist type_ptr (Tnamed cl) f
@@ -200,18 +223,18 @@ Section class_C.
        MutexSets.my_mutexes th (coPset.CoPset (↑N))
      \pre{K} ∀ v : Z,
        this |-> account_balanceR v -*
-       balance_callback cl f (this ,, _field "C::balance")
+       balance_callback code cl f (this ,, _field "C::balance")
          (∃ v' : Z, this |-> account_balanceR v' ** K)
      \post K).
 
   cpp.spec (account_call outer_lambda) as outer_call_spec from source with
-    (\exact Reduce (call_spec_body outer_lambda)).
+    (\exact Reduce (call_spec_body outer_module outer_lambda)).
   cpp.spec (account_call inner_lambda) as inner_call_spec from source with
-    (\exact Reduce (call_spec_body inner_lambda)).
+    (\exact Reduce (call_spec_body inner_module inner_lambda)).
 
-  Local Lemma account_call_refines cl this args post :
-    call_spec_body cl this args post |--
-      account_call_internal_body cl this args post.
+  Local Lemma account_call_refines code cl this args post :
+    call_spec_body code cl this args post |--
+      account_call_internal_body code cl this args post.
   Proof.
     rewrite /call_spec_body /account_call_internal_body.
     cbn.
@@ -243,9 +266,9 @@ Section class_C.
       iEval (rewrite std_recursive_mutex.acquireable.unlock /=) in "Hlocked".
       iDestruct "Hlocked" as "[Hheld Hbalance]".
       iMod "Hheld". iMod "Hbalance". iModIntro.
-      rewrite /balance_callback. iIntros (Q) "HQ".
+      rewrite /balance_callback. iIntros (Q) "M HQ".
       iSpecialize ("Hcallback" $! v with "Hbalance").
-      iApply ("Hcallback" with "[-]").
+      iApply ("Hcallback" with "M [-]").
       iIntros "Hresult".
       iDestruct "Hresult" as (v') "[Hbalance HK]".
       iApply "HQ".
@@ -273,10 +296,16 @@ Section class_C.
   Proof. apply specify_mono. intros this args post. apply account_call_refines. Qed.
 
   Lemma outer_call_ok : verify?[source] outer_call_spec.
-  Proof. work. wapply outer_call_refines. wapply outer_call_internal_ok. work. Qed.
+  Proof.
+    intros m Hsub. work. wapply outer_call_refines.
+    wapply (outer_call_internal_ok m Hsub). work.
+  Qed.
 
   Lemma inner_call_ok : verify?[source] inner_call_spec.
-  Proof. work. wapply inner_call_refines. wapply inner_call_internal_ok. work. Qed.
+  Proof.
+    intros m Hsub. work. wapply inner_call_refines.
+    wapply (inner_call_internal_ok m Hsub). work.
+  Qed.
 
   cpp.spec "C::transfer(C&, unsigned long)" as C_transfer_spec from source with (
     \this from
@@ -324,9 +353,11 @@ Section class_C.
       with "[Hto_names Hto_token]" as "?".
     { rewrite std_recursive_mutex.acquireable.unlock /= /std_recursive_mutex.not_locked. iFrame "#∗". }
     go.
-    rewrite std_recursive_mutex.acquire.unlock in H1, H2.
-    destruct H1 as [[from_balance []] Hfrom]. inversion Hfrom; subst.
-    destruct H2 as [[to_balance []] Hto]. inversion Hto; subst.
+    do 2 match goal with
+    | Hac : std_recursive_mutex.acquire std_recursive_mutex.NotHeld _ |- _ =>
+        rewrite std_recursive_mutex.acquire.unlock in Hac;
+        let Heq := fresh in destruct Hac as [[? []] Heq]; inversion Heq; subst
+    end.
     go.
     (* Return the updated destination balance when lg_to is destroyed. *)
     iExists (cQp.scale (1 / 2) qto),
@@ -351,9 +382,9 @@ Section class_C.
     |-- C_transfer_spec.
   Proof.
     work.
-    wapply C_transfer_ok.
-    wapply transfer_lock_guard.ctor_ok.
-    wapply transfer_lock_guard.dtor_ok.
+    wapply (C_transfer_ok source (is_module_le _)).
+    wapply (transfer_lock_guard.ctor_ok source (is_module_le _)).
+    wapply (transfer_lock_guard.dtor_ok source (is_module_le _)).
     work.
   Qed.
 
@@ -467,7 +498,9 @@ Section clients.
       MutexSets.my_mutexes th (coPset.CoPset (↑Nto)))%I
       with "[$]" as "Hafter_from".
     iDestruct "Hafter_from" as "[? ?]".
-    rewrite /balance_callback. iIntros (Qfrom) "HKfrom". go.
+    rewrite /balance_callback. iIntros (Qfrom) "#Mfrom HKfrom".
+    iDestruct (observe [| outer_module ⊧ σ |] with "Mfrom") as "%".
+    iDestruct "Mfrom" as "#?". go.
     iExists qto. go.
     iApply call_with_continuation.
     iIntros (v2) "Hto_balance".
@@ -476,7 +509,9 @@ Section clients.
     iAssert (from |-> account_balanceR v1 ** to |-> account_balanceR v2)%I
       with "[$Hfrom_balance $Hto_balance]" as "Hbefore_transfer".
     iDestruct "Hbefore_transfer" as "[? ?]".
-    rewrite /balance_callback. iIntros (Qto) "HKto". go.
+    rewrite /balance_callback. iIntros (Qto) "#Mto HKto".
+    iDestruct (observe [| inner_module ⊧ σ |] with "Mto") as "%".
+    iDestruct "Mto" as "#?". go.
     (* After transfer_seq: unsigned subtraction/addition. *)
     iAssert (from ,, _field "C::balance" |-> ulongR 1$m (trim 64 (v1 - i)) **
       to ,, _field "C::balance" |-> ulongR 1$m (trim 64 (v2 + i)))%I
@@ -508,7 +543,8 @@ Section clients.
   Lemma transfer_general_link :
     denoteModule source ** outer_call_spec ** inner_call_spec |-- transfer_general_spec.
   Proof.
-    work. wapply transfer_general_ok. wapply transfer_seq_ok. work.
+    work. wapply transfer_general_ok. wapply (transfer_seq_ok source (is_module_le _)). work.
+    iApply (denoteModule_weaken source _ with "[#$]"). exact (is_module_le _).
   Qed.
 
   (** Choose both mutex namespaces for the callback-based transfer. *)
@@ -590,14 +626,17 @@ Section clients.
       std_recursive_mutex.std_lock_spec_alt ** std_recursive_mutex.std_unlock_spec_alt |-- main_spec.
   Proof.
     work.
-    wapply main_ok.
-    wapply ctor_ok.
+    wapply (main_ok source (is_module_le _)).
+    wapply (ctor_ok source (is_module_le _)).
     wapply dtor_ok.
     wapply transfer_link.
-    wapply outer_call_ok.
-    wapply inner_call_ok.
-    wapply transfer_lock_guard.ctor_ok.
-    wapply transfer_lock_guard.dtor_ok.
+    wapply (outer_call_ok source (is_module_le _)).
+    wapply (inner_call_ok source (is_module_le _)).
+    wapply (transfer_lock_guard.ctor_ok source (is_module_le _)).
+    wapply (transfer_lock_guard.dtor_ok source (is_module_le _)).
+    work.
+    iSplitR.
+    { iApply (denoteModule_weaken source _ with "[#$]"). exact (is_module_le _). }
     work.
   Qed.
 End clients.

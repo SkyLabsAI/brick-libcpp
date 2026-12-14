@@ -7,6 +7,7 @@ Require Import skylabs.auto.cpp.hints.base_derived.
 Require Import skylabs.brick.libstdcpp.pthread.mutex.
 Require Import skylabs.brick.libstdcpp.lib.lock_ghost2.
 Require Import skylabs.brick.libstdcpp.atomic.spec.
+Require Import skylabs.brick.libstdcpp.test.atomic.tu.
 Require Import skylabs.brick.libstdcpp.test.pthread.custom_mutex_hpp.
 NES.Open std.atomic.
 
@@ -129,9 +130,9 @@ Module custom_pthread_mutex.
     (** Exchanging 1 into [m_lock] while holding [not_locked]: acquire if it
         was 0. *)
     #[program]
-    Definition do_exchange_C (p : ptr) :=
+    Definition do_exchange_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \using{thr} current_thread thr
       \consuming{g q P} p |-> IR g q P
       \consuming{qt} not_locked p g thr qt
@@ -143,7 +144,7 @@ Module custom_pthread_mutex.
       \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M Hpre]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iDestruct "Hpre" as "(#Thr & IR & NL)".
       iEval (rewrite R_mutexR /mutexR !_at_sep _at_as_Rep _at_pureR) in "IR".
       iDestruct "IR" as "(S & #CI & CO)".
@@ -186,9 +187,9 @@ Module custom_pthread_mutex.
 
     (** Storing 0 into [m_lock] as its owner: release. *)
     #[program]
-    Definition do_store_C (p : ptr) :=
+    Definition do_store_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \using{thr} current_thread thr
       \consuming{g q P} p |-> IR g q P
       \consuming P
@@ -199,7 +200,7 @@ Module custom_pthread_mutex.
       \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M Hpre]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iDestruct "Hpre" as "(#Thr & IR & P & Locked)".
       iEval (rewrite R_mutexR /mutexR !_at_sep _at_as_Rep _at_pureR) in "IR".
       iDestruct "IR" as "(S & #CI & CO)".
@@ -235,7 +236,7 @@ Module custom_pthread_mutex.
       wname [_ |-> atomic.R _ _ _] "L".
       wname [structR] "S".
       iMod (mutexR_alloc (fun q => structR class_name q$m) lockR this N P
-        ltac:(intros; apply _) H1 H0 with "[S L P]") as (g) "(% & HR & T)".
+        ltac:(intros; apply _) ltac:(assumption) ltac:(assumption) with "[S L P]") as (g) "(% & HR & T)".
       { iFrame "P". iSplitL "S"; first iExact "S".
         rewrite /lockR /=. iFrame "L".
         rewrite -bi.later_sep bi.emp_sep -bi.later_intro. done. }
@@ -276,9 +277,9 @@ Module custom_pthread_mutex.
     (** Exchanging 1 into a held [m_lock]: it stays held, by the same owner.
         The caller need not be the owner. *)
     #[program]
-    Definition do_exchange_held_C (p : ptr) :=
+    Definition do_exchange_held_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
       \consuming{th qt} locked p g th qt
       \proving{K (_ : IsExistential K)}
@@ -287,7 +288,7 @@ Module custom_pthread_mutex.
       \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M Hpre]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iDestruct "Hpre" as "(IR & Lk)".
       iEval (rewrite R_mutexR /mutexR !_at_sep _at_as_Rep _at_pureR) in "IR".
       iDestruct "IR" as "(S & #CI & CO)".
@@ -340,9 +341,9 @@ Module custom_pthread_mutex.
     (** With the full [IR] share and the full lifetime token, nobody holds the
         mutex: exchanging 1 into [m_lock] acquires it. *)
     #[program]
-    Definition do_exchange_uncontended_C (p : ptr) :=
+    Definition do_exchange_uncontended_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \using{thr} current_thread thr
       \consuming{g P} p |-> IR g 1$m P
       \consuming not_locked p g thr 1$m
@@ -353,7 +354,7 @@ Module custom_pthread_mutex.
       \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M Hpre]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iDestruct "Hpre" as "(#Thr & IR & NL)".
       iEval (rewrite R_mutexR /mutexR !_at_sep _at_as_Rep _at_pureR) in "IR".
       iDestruct "IR" as "(S & #CI & CO)".

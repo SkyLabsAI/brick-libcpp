@@ -585,12 +585,12 @@ Module custom_recursive_mutex.
 
     Lemma lock_alt_proof : verify[source] lock_spec_alt.
     Proof using MOD.
-      rewrite -lock_spec_equiv_lock_spec_alt. exact lock_proof.
+      intros m Hsub. rewrite -lock_spec_equiv_lock_spec_alt. exact (lock_proof m Hsub).
     Qed.
 
     Lemma unlock_alt_proof : verify[source] unlock_spec_alt.
     Proof using MOD.
-      rewrite -unlock_spec_equiv_unlock_spec_alt. exact unlock_proof.
+      intros m Hsub. rewrite -unlock_spec_equiv_unlock_spec_alt. exact (unlock_proof m Hsub).
     Qed.
 
     Local Lemma id_dtor_ok : verify[source] thread_id_specs.thread_id_dtor_spec.
@@ -619,16 +619,20 @@ Module custom_recursive_mutex.
       iDestruct (observe [| thread_hpp.source ⊧ σ |] with "Hthread") as "%THREADMOD".
       iCombine "Hsource Hthread Hspecs" as "Hpre". iRevert "Hpre".
       work.
-      wapply ctor_proof.
+      wapply (ctor_proof source (is_module_le _)).
       wapply dtor_proof.
-      wapply lock_proof.
-      wapply unlock_proof.
-      wapply try_lock_proof.
+      wapply (lock_proof source (is_module_le _)).
+      wapply (unlock_proof source (is_module_le _)).
+      wapply (try_lock_proof source (is_module_le _)).
       wapply inner_lock_spec_ok.
       wapply inner_unlock_spec_ok.
       wapply inner_try_lock_spec_ok.
-      wapply id_dtor_ok.
+      wapply (id_dtor_ok source (is_module_le _)).
       wapply (thread_id_specs.hash_link (MOD := THREADMOD)).
+      work.
+      (* [dtor_proof] uses [verify] under a wand. *)
+      iSplitR.
+      { iApply (denoteModule_weaken source _ with "[#$]"). exact (is_module_le _). }
       work.
     Qed.
 

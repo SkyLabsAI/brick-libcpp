@@ -4,7 +4,7 @@
   _Σ : gFunctors
   Σ : cpp_logic thread_info _Σ
   σ : genv
-  _H_ : source ⊧ σ
+  _H_ : vm_computed_minimized_translation_unit ⊧ σ
   _PostPred_ : ptr → mpred
   PostCond : PostCondition
   a_addr, _x_0 : ptr
@@ -17,7 +17,7 @@
   _x_1 : Qp
   _x_2 : cstring.WF "a"
   ============================
-  _ : denoteModule source
+  _ : denoteModule vm_computed_minimized_translation_unit
   _ : strncmp_spec
   _ : a_addr |-> typed_sliceR "char" 0 1
   _ : type_ptr "char[1]" a_addr
@@ -41,7 +41,7 @@
   _Σ : gFunctors
   Σ : cpp_logic thread_info _Σ
   σ : genv
-  _H_ : source ⊧ σ
+  _H_ : vm_computed_minimized_translation_unit0 ⊧ σ
   _PostPred_ : ptr → mpred
   PostCond : PostCondition
   a_addr, _x_0 : ptr
@@ -54,7 +54,7 @@
   _x_1 : Qp
   _x_2 : cstring.WF "a"
   ============================
-  _ : denoteModule source
+  _ : denoteModule vm_computed_minimized_translation_unit0
   _ : strncmp_spec
   _ : a_addr |-> typed_sliceR "char" 0 1
   _ : type_ptr "char[1]" a_addr

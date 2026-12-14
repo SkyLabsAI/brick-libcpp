@@ -4,6 +4,7 @@ Require Import iris.algebra.agree.
 Require Import iris.algebra.frac.
 Require Import skylabs.auto.cpp.prelude.proof.
 Require Import skylabs.brick.libstdcpp.atomic.spec.
+Require Import skylabs.brick.libstdcpp.test.atomic.tu.
 Require Import skylabs.brick.libstdcpp.lib.lock_ghost2.
 Require Import skylabs.brick.libstdcpp.shared_mutex.shared_mutex.
 Require Import skylabs.brick.libstdcpp.test.shared_mutex.custom_shared_mutex_hpp.
@@ -518,9 +519,9 @@ Module custom_shared_mutex.
     #[local] Hint Resolve bi_later_exist_F bi_later_sep_F : br_hints.
 
     #[program]
-    Definition do_load_C (p : ptr) :=
+    Definition do_load_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
       \proving{K (_ : IsExistential K)}
         std.atomic.do_load "int" (BASE (p ,, o_field σ "MySharedMutex::sharers")) K
@@ -529,7 +530,7 @@ Module custom_shared_mutex.
       \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M IR]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iEval (rewrite /IR _at_sep _at_as_Rep) in "IR".
       iDestruct "IR" as "(S & %HP & #CI & CO)".
       rewrite /std.atomic.do_load.
@@ -552,9 +553,9 @@ Module custom_shared_mutex.
     #[local] Hint Resolve do_load_C : sl_opacity.
 
     #[program]
-    Definition do_writer_cas_C (p expected_p : ptr) :=
+    Definition do_writer_cas_C tu (Hle : ModuleLe atomic_int_tu tu) (p expected_p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
       \consuming{th qt} not_locked p g th qt
       \proving{K (_ : IsExistential K)}
@@ -566,7 +567,7 @@ Module custom_shared_mutex.
       \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M [IR NL]]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iEval (rewrite /IR _at_sep _at_as_Rep) in "IR".
       iDestruct "IR" as "(S & %HP & #CI & CO)".
       rewrite /std.atomic.do_compare_exchange.
@@ -602,9 +603,9 @@ Module custom_shared_mutex.
     #[local] Hint Resolve do_writer_cas_C : sl_opacity.
 
     #[program]
-    Definition do_reader_cas_C (p expected_p : ptr) (expected : Z) :=
+    Definition do_reader_cas_C tu (Hle : ModuleLe atomic_int_tu tu) (p expected_p : ptr) (expected : Z) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
       \consuming{th qt} not_locked p g th qt
       \guard (0 <= expected < max_readers)
@@ -620,7 +621,7 @@ Module custom_shared_mutex.
     Next Obligation.
       intros. have Hrange : 0 <= expected < max_readers by assumption.
       iIntros "[#M [IR NL]]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iEval (rewrite /IR _at_sep _at_as_Rep) in "IR".
       iDestruct "IR" as "(S & %HP & #CI & CO)".
       rewrite /std.atomic.do_compare_exchange.
@@ -657,9 +658,9 @@ Module custom_shared_mutex.
     #[local] Hint Resolve do_reader_cas_C : sl_opacity.
 
     #[program]
-    Definition do_store_C (p : ptr) :=
+    Definition do_store_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
       \consuming{th qt} locked p g th qt
       \consuming P 1%Qp
@@ -669,7 +670,7 @@ Module custom_shared_mutex.
       \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M (IR & Locked & P)]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iEval (rewrite /IR _at_sep _at_as_Rep) in "IR".
       iDestruct "IR" as "(S & %HP & #CI & CO)".
       rewrite /std.atomic.do_store.
@@ -690,9 +691,9 @@ Module custom_shared_mutex.
     #[local] Hint Resolve do_store_C : sl_opacity.
 
     #[program]
-    Definition do_decrement_C (p : ptr) :=
+    Definition do_decrement_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
-      \using denoteModule source
+      \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
       \consuming{th qt qP} reader_locked p g th qt qP
       \consuming P qP
@@ -705,7 +706,7 @@ Module custom_shared_mutex.
       \end@{mpredI}.
     Next Obligation.
       intros. iIntros "[#M (IR & Locked & P)]" (?? ->).
-      iDestruct (observe [| _ ⊧ _ |] with "M") as "%".
+      iDestruct (atomic_int_models tu Hle with "M") as "%".
       iEval (rewrite /IR _at_sep _at_as_Rep) in "IR".
       iDestruct "IR" as "(S & %HP & #CI & CO)".
       rewrite /std.atomic.do_op.
@@ -771,7 +772,8 @@ Module custom_shared_mutex.
 
     Lemma mysharedmutex_try_lock_proof : verify[source] try_lock_spec.
     Proof using MOD HAS_THREADS.
-      rewrite try_lock_spec_equiv_try_lock_spec_alt. exact mysharedmutex_try_lock_alt_proof.
+      intros m Hsub. rewrite try_lock_spec_equiv_try_lock_spec_alt.
+      exact (mysharedmutex_try_lock_alt_proof m Hsub).
     Qed.
 
     Lemma mysharedmutex_try_lock_shared_proof : verify[source] try_lock_shared_spec.
@@ -837,11 +839,13 @@ Module custom_shared_mutex.
 
     Lemma mysharedmutex_lock_proof : verify[source] lock_spec.
     Proof using MOD HAS_THREADS.
-      rewrite lock_spec_equiv_lock_spec_alt. exact mysharedmutex_lock_alt_proof.
+      intros m Hsub. rewrite lock_spec_equiv_lock_spec_alt.
+      exact (mysharedmutex_lock_alt_proof m Hsub).
     Qed.
     Lemma mysharedmutex_unlock_proof : verify[source] unlock_spec.
     Proof using MOD HAS_THREADS.
-      rewrite unlock_spec_equiv_unlock_spec_alt. exact mysharedmutex_unlock_alt_proof.
+      intros m Hsub. rewrite unlock_spec_equiv_unlock_spec_alt.
+      exact (mysharedmutex_unlock_alt_proof m Hsub).
     Qed.
 
     Definition standard_library_specs : mpred :=
@@ -857,14 +861,14 @@ Module custom_shared_mutex.
     Proof using MOD HAS_THREADS.
       rewrite /standard_library_specs.
       work.
-      wapply mysharedmutex_ctor_proof.
-      wapply mysharedmutex_dtor_proof.
-      wapply mysharedmutex_lock_proof.
-      wapply mysharedmutex_unlock_proof.
-      wapply mysharedmutex_lock_shared_proof.
-      wapply mysharedmutex_unlock_shared_proof.
-      wapply mysharedmutex_try_lock_proof.
-      wapply mysharedmutex_try_lock_shared_proof.
+      wapply (mysharedmutex_ctor_proof source (is_module_le _)).
+      wapply (mysharedmutex_dtor_proof source (is_module_le _)).
+      wapply (mysharedmutex_lock_proof source (is_module_le _)).
+      wapply (mysharedmutex_unlock_proof source (is_module_le _)).
+      wapply (mysharedmutex_lock_shared_proof source (is_module_le _)).
+      wapply (mysharedmutex_unlock_shared_proof source (is_module_le _)).
+      wapply (mysharedmutex_try_lock_proof source (is_module_le _)).
+      wapply (mysharedmutex_try_lock_shared_proof source (is_module_le _)).
       work.
     Qed.
   End with_Σ.

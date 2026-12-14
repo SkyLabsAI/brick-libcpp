@@ -287,11 +287,15 @@ Section hash_proofs.
       hash_spec ** hash_base_dtor_spec ** hash_dtor_spec.
     Proof using MOD.
       work.
-      wapply hash_ok.
-      wapply hash_ulong_ok.
-      wapply hash_impl_ok.
+      wapply (hash_ok source (is_module_le _)).
+      wapply (hash_ulong_ok source (is_module_le _)).
+      wapply (hash_impl_ok source (is_module_le _)).
       wapply hash_dtor_ok.
-      wapply hash_base_dtor_ok.
+      wapply (hash_base_dtor_ok source (is_module_le _)).
+      work $usenamed=true.
+      (* [hash_dtor_ok] uses [verify] under a wand. *)
+      iSplitR.
+      { iApply (denoteModule_weaken source _ with "[#$]"). exact (is_module_le _). }
       work $usenamed=true.
     Qed.
   End with_hash_module.

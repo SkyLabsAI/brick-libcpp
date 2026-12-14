@@ -90,7 +90,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition int_point_dtor_B := [LINK] int_point_dtor_ok.
+    Definition int_point_dtor_B := [LINK source] int_point_dtor_ok.
     #[local] Hint Resolve int_point_dtor_B : sl_opacity.
 
     Lemma int_point_eq_ok :
@@ -103,7 +103,7 @@ Section with_cpp.
       { destruct m, m'. naive_solver. }
       { case_bool_decide; naive_solver. }
     Qed.
-    Definition int_point_eq_B := [LINK] int_point_eq_ok.
+    Definition int_point_eq_B := [LINK source] int_point_eq_ok.
     #[local] Hint Resolve int_point_eq_B : sl_opacity.
 
     Lemma int_point_spaceship_ok :
@@ -115,7 +115,7 @@ Section with_cpp.
       1: destruct (Z.compare (int_point_y _)) eqn:Hy; go.
       all: by rewrite /int_point_compare Hx ?Hy /=.
     Qed.
-    Definition int_point_spaceship_B := [LINK] int_point_spaceship_ok.
+    Definition int_point_spaceship_B := [LINK source] int_point_spaceship_ok.
     #[local] Hint Resolve int_point_spaceship_B : sl_opacity.
 
     Lemma weak_bucket_dtor_ok :
@@ -124,14 +124,14 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition weak_bucket_dtor_B := [LINK] weak_bucket_dtor_ok.
+    Definition weak_bucket_dtor_B := [LINK source] weak_bucket_dtor_ok.
     #[local] Hint Resolve weak_bucket_dtor_B : sl_opacity.
 
     Lemma weak_bucket_eq_ok :
       verify[ source ] weak_bucket_eq.
     Proof using MOD. verify_spec; go. Qed.
 
-    Definition weak_bucket_eq_B := [LINK] weak_bucket_eq_ok.
+    Definition weak_bucket_eq_B := [LINK source] weak_bucket_eq_ok.
     #[local] Hint Resolve weak_bucket_eq_B : sl_opacity.
 
     Lemma weak_bucket_spaceship_ok :
@@ -145,7 +145,7 @@ Section with_cpp.
       { by rewrite Zaux.Zcompare_Gt. }
       { by rewrite Zaux.Zcompare_Eq. }
     Qed.
-    Definition weak_bucket_spaceship_B := [LINK] weak_bucket_spaceship_ok.
+    Definition weak_bucket_spaceship_B := [LINK source] weak_bucket_spaceship_ok.
     #[local] Hint Resolve weak_bucket_spaceship_B : sl_opacity.
 
     Lemma floating_box_dtor_ok :
@@ -154,7 +154,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition floating_box_dtor_B := [LINK] floating_box_dtor_ok.
+    Definition floating_box_dtor_B := [LINK source] floating_box_dtor_ok.
     #[local] Hint Resolve floating_box_dtor_B : sl_opacity.
 
     Lemma floating_box_eq_ok :
@@ -163,7 +163,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition floating_box_eq_B := [LINK] floating_box_eq_ok.
+    Definition floating_box_eq_B := [LINK source] floating_box_eq_ok.
     #[local] Hint Resolve floating_box_eq_B : sl_opacity.
 
     Lemma floating_box_spaceship_ok :
@@ -172,7 +172,7 @@ Section with_cpp.
       verify_spec; go.
       destruct float_value.value_compare as [[]|] eqn:Hx; go.
     Qed.
-    Definition floating_box_spaceship_B := [LINK] floating_box_spaceship_ok.
+    Definition floating_box_spaceship_B := [LINK source] floating_box_spaceship_ok.
     #[local] Hint Resolve floating_box_spaceship_B : sl_opacity.
 
     Lemma test_integral_spaceship_ok :
@@ -181,7 +181,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition test_integral_spaceship_B := [LINK] test_integral_spaceship_ok.
+    Definition test_integral_spaceship_B := [LINK source] test_integral_spaceship_ok.
     #[local] Hint Resolve test_integral_spaceship_B : sl_opacity.
 
     Lemma test_floating_spaceship_ok :
@@ -190,7 +190,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition test_floating_spaceship_B := [LINK] test_floating_spaceship_ok.
+    Definition test_floating_spaceship_B := [LINK source] test_floating_spaceship_ok.
     #[local] Hint Resolve test_floating_spaceship_B : sl_opacity.
 
     Lemma test_comparison_categories_ok :
@@ -199,7 +199,7 @@ Section with_cpp.
       verify_spec.
       Time go.
     Qed.
-    Definition test_comparison_categories_B := [LINK] test_comparison_categories_ok.
+    Definition test_comparison_categories_B := [LINK source] test_comparison_categories_ok.
     #[local] Hint Resolve test_comparison_categories_B : sl_opacity.
 
     Lemma test_defaulted_integer_class_ok :
@@ -208,7 +208,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition test_defaulted_integer_class_B := [LINK] test_defaulted_integer_class_ok.
+    Definition test_defaulted_integer_class_B := [LINK source] test_defaulted_integer_class_ok.
     #[local] Hint Resolve test_defaulted_integer_class_B : sl_opacity.
 
     Lemma test_weak_ordering_class_ok :
@@ -217,7 +217,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition test_weak_ordering_class_B := [LINK] test_weak_ordering_class_ok.
+    Definition test_weak_ordering_class_B := [LINK source] test_weak_ordering_class_ok.
     #[local] Hint Resolve test_weak_ordering_class_B : sl_opacity.
 
     Lemma test_defaulted_floating_class_ok :
@@ -226,7 +226,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition test_defaulted_floating_class_B := [LINK] test_defaulted_floating_class_ok.
+    Definition test_defaulted_floating_class_B := [LINK source] test_defaulted_floating_class_ok.
     #[local] Hint Resolve test_defaulted_floating_class_B : sl_opacity.
 
     Lemma main_ok :
@@ -235,7 +235,7 @@ Section with_cpp.
       verify_spec.
       go.
     Qed.
-    Definition main_B := [LINK] main_ok.
+    Definition main_B := [LINK source] main_ok.
     #[local] Hint Resolve main_B : sl_opacity.
 
     Lemma specs_ok :

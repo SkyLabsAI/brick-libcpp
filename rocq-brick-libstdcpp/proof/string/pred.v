@@ -4,6 +4,7 @@ Tentative Specifications for <string>
 Require Import skylabs.auto.cpp.prelude.spec.
 Require Import skylabs.auto.cpp.elpi.derive.
 Require Import skylabs.auto.cpp.hints.const.
+Require Import skylabs.auto.cpp.minimize.
 Require Import skylabs.cpp.spec.concepts.
 Require Export skylabs.cpp.string.
 
@@ -28,6 +29,10 @@ Parameter basic_stringR :
     BS.t :=
   {| default_val := BS.EmptyString |}.
 
+Definition basic_string_tu : translation_unit :=
+  vm_computed_minimized source
+    ["std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"%cpp_name].
+
 Section with_cpp.
   Context `{Σ : cpp_logic, σ : genv}.
 
@@ -41,10 +46,10 @@ Section with_cpp.
 
       An axiom, since [basic_stringR] is abstract: [wp_const] at a class
       descends into its fields, which [basic_stringR] does not expose. It is
-      [const.CONST1] at this library's translation unit, so it holds only at
-      full ownership and only in clients whose type table contains this one's. *)
+      [const.CONST1] at [basic_string_tu], so it holds only at full ownership
+      and only in clients containing the string class and its dependencies. *)
   Axiom basic_stringR_const :
-    const.CONST1 source "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>" (basic_stringR "char").
+    const.CONST1 basic_string_tu "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>" (basic_stringR "char").
   Definition basic_stringR_const_C := [CANCEL] basic_stringR_const.
 
 End with_cpp.

@@ -194,48 +194,43 @@ End with_cpp.
 Section trivial_on_null.
   Context `{Σ : cpp_logic} {σ : genv} `{!allocation_alignment_support σ}.
 
+  (** Only the selected overload needs to be present in the caller. *)
+  #[local] Abbreviation TrivialOnNull nm sized aligned spec :=
+    (DeleteTrivialOnNull (vm_computed_minimized source [nm] : translation_unit)
+      (nm, delete_operator.mk None sized aligned) spec)
+    (nm in scope cpp_name_scope, only parsing).
+
   #[global] Instance operator_delete_trivial_on_null :
-    DeleteTrivialOnNull source
-      ("operator delete(void* )"%cpp_name, delete_operator.mk None false false) operator_delete.
+    TrivialOnNull "operator delete(void* )" false false operator_delete.
   Proof. intros ??? _ ?. go. Qed.
 
   #[global] Instance operator_delete_align_trivial_on_null :
-    DeleteTrivialOnNull source
-      ("operator delete(void*, enum std::align_val_t)"%cpp_name, delete_operator.mk None false true)
-      operator_delete_align.
+    TrivialOnNull "operator delete(void*, enum std::align_val_t)" false true operator_delete_align.
   Proof. intros ??? [al ?] ?. go. Qed.
 
   #[global] Instance operator_delete_size_trivial_on_null :
-    DeleteTrivialOnNull source
-      ("operator delete(void*, unsigned long)"%cpp_name, delete_operator.mk None true false) operator_delete_size.
+    TrivialOnNull "operator delete(void*, unsigned long)" true false operator_delete_size.
   Proof. intros ??? _ ?. go. Qed.
 
   #[global] Instance operator_delete_size_align_trivial_on_null :
-    DeleteTrivialOnNull source
-      ("operator delete(void*, unsigned long, enum std::align_val_t)"%cpp_name, delete_operator.mk None true true)
+    TrivialOnNull "operator delete(void*, unsigned long, enum std::align_val_t)" true true
       operator_delete_size_align.
   Proof. intros ??? [al ?] ?. go. Qed.
 
   #[global] Instance operator_delete_array_trivial_on_null :
-    DeleteTrivialOnNull source
-      ("operator delete[](void* )"%cpp_name, delete_operator.mk None false false) operator_delete_array.
+    TrivialOnNull "operator delete[](void* )" false false operator_delete_array.
   Proof. intros ??? _ ?. go. Qed.
 
   #[global] Instance operator_delete_array_align_trivial_on_null :
-    DeleteTrivialOnNull source
-      ("operator delete[](void*, enum std::align_val_t)"%cpp_name, delete_operator.mk None false true)
-      operator_delete_array_align.
+    TrivialOnNull "operator delete[](void*, enum std::align_val_t)" false true operator_delete_array_align.
   Proof. intros ??? [al ?] ?. go. Qed.
 
   #[global] Instance operator_delete_array_size_trivial_on_null :
-    DeleteTrivialOnNull source
-      ("operator delete[](void*, unsigned long)"%cpp_name, delete_operator.mk None true false)
-      operator_delete_array_size.
+    TrivialOnNull "operator delete[](void*, unsigned long)" true false operator_delete_array_size.
   Proof. intros ??? _ ?. go. Qed.
 
   #[global] Instance operator_delete_array_size_align_trivial_on_null :
-    DeleteTrivialOnNull source
-      ("operator delete[](void*, unsigned long, enum std::align_val_t)"%cpp_name, delete_operator.mk None true true)
+    TrivialOnNull "operator delete[](void*, unsigned long, enum std::align_val_t)" true true
       operator_delete_array_size_align.
   Proof. intros ??? [al ?] ?. go. Qed.
 End trivial_on_null.

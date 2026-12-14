@@ -100,9 +100,9 @@ Section with_cpp.
     |-- test_spec.
   Proof using MOD.
     iIntros "(#M & #C & #J & #A)".
-    iAssert work_spec as "#W". { iApply (work_ok with "M"). }
-    iAssert stopper_spec as "#S". { iApply (stopper_ok with "M"); iFrame "#". }
-    iApply (test_ok with "M"); iFrame "#".
+    iAssert work_spec as "#W". { iApply (work_ok join_other_thread_cpp.source (is_module_le _) with "M"). }
+    iAssert stopper_spec as "#S". { iApply (stopper_ok join_other_thread_cpp.source (is_module_le _) with "M"); iFrame "#". }
+    iApply (test_ok join_other_thread_cpp.source (is_module_le _) with "M"); iFrame "#".
   Qed.
 
 End with_cpp.

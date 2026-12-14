@@ -4,7 +4,7 @@
   _Σ : gFunctors
   Σ : cpp_logic thread_info _Σ
   σ : genv
-  _H_ : source ⊧ σ
+  _H_ : vm_computed_minimized_translation_unit ⊧ σ
   _PostPred_ : ptr → mpred
   PostCond : PostCondition
   v_addr : ptr
@@ -16,7 +16,7 @@
   _H_2 : 0 < 0 + 1
   p : ptr
   ============================
-  _ : denoteModule source
+  _ : denoteModule vm_computed_minimized_translation_unit
   _ : std.vector.default_ctor "int" "std::allocator<int>"
   _ : std.vector.ctor_with_alloc "int" "std::allocator<int>"
   _ : std.vector.sized_ctor "int" "std::allocator<int>"
@@ -70,14 +70,14 @@
   _Σ : gFunctors
   Σ : cpp_logic thread_info _Σ
   σ : genv
-  _H_ : source ⊧ σ
+  _H_ : vm_computed_minimized_translation_unit0 ⊧ σ
   _PostPred_ : ptr → mpred
   PostCond : PostCondition
   v_addr : ptr
   GUARDS : GWs.GUARDS
   p : ptr
   ============================
-  _ : denoteModule source
+  _ : denoteModule vm_computed_minimized_translation_unit0
   _ : std.vector.default_ctor "int" "std::allocator<int>"
   _ : std.vector.ctor_with_alloc "int" "std::allocator<int>"
   _ : std.vector.sized_ctor "int" "std::allocator<int>"
