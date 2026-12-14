@@ -9,7 +9,7 @@ Require Import skylabs.brick.libstdcpp.mutex.spec.mutex.
 Require Import skylabs.brick.libstdcpp.mutex.requirements.
 Require Import skylabs.brick.libstdcpp.lib.lock_ghost2.
 Require Import skylabs.brick.libstdcpp.atomic.spec.
-Require Import skylabs.brick.libstdcpp.test.atomic.layout.
+Require Import skylabs.brick.libstdcpp.test.atomic.tu.
 Require Import skylabs.brick.libstdcpp.cassert.spec.
 Require Import skylabs.brick.libstdcpp.thread.spec.
 NES.Open std.atomic.
@@ -438,7 +438,7 @@ Module custom_mutex.
     Hint Resolve bi_later_exist_F bi_later_sep_F : br_hints.
 
     #[program]
-    Definition do_exchange_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+    Definition do_exchange_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
       \using denoteModule tu
       \using{thr} current_thread thr
@@ -494,7 +494,7 @@ Module custom_mutex.
     Hint Resolve do_exchange_C : sl_opacity.
 
     #[program]
-    Definition do_store_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+    Definition do_store_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
       \using denoteModule tu
       \using{thr} current_thread thr
@@ -536,7 +536,7 @@ Module custom_mutex.
     Hint Resolve do_store_C : sl_opacity.
 
     #[program]
-    Definition do_load_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+    Definition do_load_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
       \using denoteModule tu
       \consuming{q (n : Z)} p |-> atomic.R "int" q n

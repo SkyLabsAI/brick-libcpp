@@ -7,7 +7,7 @@ Require Import skylabs.auto.cpp.hints.base_derived.
 Require Import skylabs.brick.libstdcpp.pthread.mutex.
 Require Import skylabs.brick.libstdcpp.lib.lock_ghost2.
 Require Import skylabs.brick.libstdcpp.atomic.spec.
-Require Import skylabs.brick.libstdcpp.test.atomic.layout.
+Require Import skylabs.brick.libstdcpp.test.atomic.tu.
 Require Import skylabs.brick.libstdcpp.test.pthread.custom_mutex_hpp.
 NES.Open std.atomic.
 
@@ -130,7 +130,7 @@ Module custom_pthread_mutex.
     (** Exchanging 1 into [m_lock] while holding [not_locked]: acquire if it
         was 0. *)
     #[program]
-    Definition do_exchange_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+    Definition do_exchange_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
       \using denoteModule tu
       \using{thr} current_thread thr
@@ -187,7 +187,7 @@ Module custom_pthread_mutex.
 
     (** Storing 0 into [m_lock] as its owner: release. *)
     #[program]
-    Definition do_store_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+    Definition do_store_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
       \using denoteModule tu
       \using{thr} current_thread thr
@@ -277,7 +277,7 @@ Module custom_pthread_mutex.
     (** Exchanging 1 into a held [m_lock]: it stays held, by the same owner.
         The caller need not be the owner. *)
     #[program]
-    Definition do_exchange_held_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+    Definition do_exchange_held_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
       \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
@@ -341,7 +341,7 @@ Module custom_pthread_mutex.
     (** With the full [IR] share and the full lifetime token, nobody holds the
         mutex: exchanging 1 into [m_lock] acquires it. *)
     #[program]
-    Definition do_exchange_uncontended_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+    Definition do_exchange_uncontended_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
       \using denoteModule tu
       \using{thr} current_thread thr

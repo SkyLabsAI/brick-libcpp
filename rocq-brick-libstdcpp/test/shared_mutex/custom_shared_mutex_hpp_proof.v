@@ -4,7 +4,7 @@ Require Import iris.algebra.agree.
 Require Import iris.algebra.frac.
 Require Import skylabs.auto.cpp.prelude.proof.
 Require Import skylabs.brick.libstdcpp.atomic.spec.
-Require Import skylabs.brick.libstdcpp.test.atomic.layout.
+Require Import skylabs.brick.libstdcpp.test.atomic.tu.
 Require Import skylabs.brick.libstdcpp.lib.lock_ghost2.
 Require Import skylabs.brick.libstdcpp.shared_mutex.shared_mutex.
 Require Import skylabs.brick.libstdcpp.test.shared_mutex.custom_shared_mutex_hpp.
@@ -519,7 +519,7 @@ Module custom_shared_mutex.
     #[local] Hint Resolve bi_later_exist_F bi_later_sep_F : br_hints.
 
     #[program]
-    Definition do_load_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+    Definition do_load_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
       \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
@@ -553,7 +553,7 @@ Module custom_shared_mutex.
     #[local] Hint Resolve do_load_C : sl_opacity.
 
     #[program]
-    Definition do_writer_cas_C tu (Hle : ModuleLe atomic_int_layout tu) (p expected_p : ptr) :=
+    Definition do_writer_cas_C tu (Hle : ModuleLe atomic_int_tu tu) (p expected_p : ptr) :=
       \cancelx
       \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
@@ -603,7 +603,7 @@ Module custom_shared_mutex.
     #[local] Hint Resolve do_writer_cas_C : sl_opacity.
 
     #[program]
-    Definition do_reader_cas_C tu (Hle : ModuleLe atomic_int_layout tu) (p expected_p : ptr) (expected : Z) :=
+    Definition do_reader_cas_C tu (Hle : ModuleLe atomic_int_tu tu) (p expected_p : ptr) (expected : Z) :=
       \cancelx
       \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
@@ -658,7 +658,7 @@ Module custom_shared_mutex.
     #[local] Hint Resolve do_reader_cas_C : sl_opacity.
 
     #[program]
-    Definition do_store_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+    Definition do_store_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
       \using denoteModule tu
       \consuming{g q P} p |-> IR g q P
@@ -691,7 +691,7 @@ Module custom_shared_mutex.
     #[local] Hint Resolve do_store_C : sl_opacity.
 
     #[program]
-    Definition do_decrement_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+    Definition do_decrement_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
       \cancelx
       \using denoteModule tu
       \consuming{g q P} p |-> IR g q P

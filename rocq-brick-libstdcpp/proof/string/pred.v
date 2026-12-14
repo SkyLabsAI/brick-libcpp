@@ -29,7 +29,7 @@ Parameter basic_stringR :
     BS.t :=
   {| default_val := BS.EmptyString |}.
 
-Definition basic_string_layout : translation_unit :=
+Definition basic_string_tu : translation_unit :=
   vm_computed_minimized source
     ["std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"%cpp_name].
 
@@ -46,10 +46,10 @@ Section with_cpp.
 
       An axiom, since [basic_stringR] is abstract: [wp_const] at a class
       descends into its fields, which [basic_stringR] does not expose. It is
-      [const.CONST1] at the string layout, so it holds only at full ownership
-      and only in clients containing that layout and its dependencies. *)
+      [const.CONST1] at [basic_string_tu], so it holds only at full ownership
+      and only in clients containing the string class and its dependencies. *)
   Axiom basic_stringR_const :
-    const.CONST1 basic_string_layout "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>" (basic_stringR "char").
+    const.CONST1 basic_string_tu "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>" (basic_stringR "char").
   Definition basic_stringR_const_C := [CANCEL] basic_stringR_const.
 
 End with_cpp.

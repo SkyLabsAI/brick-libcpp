@@ -7,7 +7,7 @@
 Require Import skylabs.auto.cpp.proof.
 Require Import skylabs.brick.libstdcpp.cassert.spec.
 Require Import skylabs.brick.libstdcpp.atomic.spec.
-Require Import skylabs.brick.libstdcpp.test.atomic.layout.
+Require Import skylabs.brick.libstdcpp.test.atomic.tu.
 Require Import skylabs.brick.libstdcpp.test.atomic.test_cpp.
 
 NES.Open std.atomic.
@@ -73,7 +73,7 @@ Section with_cpp.
   Abbreviation BASE p := (p ,, _base "std::atomic<int>" "std::__atomic_base<int>").
 
   #[program]
-  Definition do_load_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+  Definition do_load_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
     \cancelx
     \using denoteModule tu
     \consuming{q (n : Z)} p |-> atomic.R "int" q n
@@ -91,7 +91,7 @@ Section with_cpp.
     work.
   Qed.
   #[program]
-  Definition do_store_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) :=
+  Definition do_store_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) :=
     \cancelx
     \using denoteModule tu
     \consuming{(n : Z)} p |-> atomic.R "int" 1$m n
@@ -110,7 +110,7 @@ Section with_cpp.
   Qed.
   (* TODO: this is not the most general hint *)
   #[program]
-  Definition do_compare_exchange_C tu (Hle : ModuleLe atomic_int_layout tu) (p p' : ptr) old new :=
+  Definition do_compare_exchange_C tu (Hle : ModuleLe atomic_int_tu tu) (p p' : ptr) old new :=
     \cancelx
     \using denoteModule tu
     \consuming{n} p |-> atomic.R "int" 1$m (n : Z)
@@ -140,7 +140,7 @@ Section with_cpp.
         intuition; subst. work. } }
   Qed.
   #[program]
-  Definition do_exchange_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) new :=
+  Definition do_exchange_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) new :=
     \cancelx
     \using denoteModule tu
     \consuming{n} p |-> atomic.R "int" 1$m n
@@ -161,7 +161,7 @@ Section with_cpp.
   Qed.
 
   #[program]
-  Definition do_op_C tu (Hle : ModuleLe atomic_int_layout tu) (p : ptr) (op : Z -> Z) :=
+  Definition do_op_C tu (Hle : ModuleLe atomic_int_tu tu) (p : ptr) (op : Z -> Z) :=
     \cancelx
     \using denoteModule tu
     \consuming{n} p |-> atomic.R "int" 1$m n
