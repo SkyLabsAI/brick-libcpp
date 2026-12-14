@@ -4,18 +4,16 @@
   _Σ : gFunctors
   Σ : cpp_logic thread_info _Σ
   σ : genv
-  m : translation_unit
-  _H_ : sub_module vm_computed_minimized_translation_unit m
-  _H_0 : vm_computed_minimized_translation_unit ⊧ σ
+  _H_ : vm_computed_minimized_translation_unit ⊧ σ
   _PostPred_ : ptr → mpred
   PostCond : PostCondition
   v_addr : ptr
   st' : std.vector.InternalState
   GUARDS : GWs.GUARDS
   _x_ : valid<"int"> 1
-  _H_1 : 0 ≤ 0 + 1
-  _H_2 : list.ListSizeZ [1] (0 + 1 - 0)
-  _H_3 : 0 < 0 + 1
+  _H_0 : 0 ≤ 0 + 1
+  _H_1 : list.ListSizeZ [1] (0 + 1 - 0)
+  _H_2 : 0 < 0 + 1
   p : ptr
   ============================
   _ : denoteModule vm_computed_minimized_translation_unit
@@ -72,9 +70,7 @@
   _Σ : gFunctors
   Σ : cpp_logic thread_info _Σ
   σ : genv
-  m : translation_unit
-  _H_ : sub_module vm_computed_minimized_translation_unit0 m
-  _H_0 : vm_computed_minimized_translation_unit0 ⊧ σ
+  _H_ : vm_computed_minimized_translation_unit0 ⊧ σ
   _PostPred_ : ptr → mpred
   PostCond : PostCondition
   v_addr : ptr
