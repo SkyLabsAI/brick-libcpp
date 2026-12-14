@@ -245,8 +245,9 @@ Module istream.
           end
       end.
 
-    #[local] Abbreviation int_min := (int_rank.min_val int_rank.Iint Signed).
-    #[local] Abbreviation int_max := (int_rank.max_val int_rank.Iint Signed).
+    (* [int] has 32 bits on all ABIs ([int_rank.bitsize]). *)
+    #[local] Abbreviation int_min := (bitsize.min_val bitsize.W32 Signed).
+    #[local] Abbreviation int_max := (bitsize.max_val bitsize.W32 Signed).
 
     (** Whether extracting [r], a result of [read_int], succeeds, and the
         value it stores: a conversion failure stores 0, and an out-of-range

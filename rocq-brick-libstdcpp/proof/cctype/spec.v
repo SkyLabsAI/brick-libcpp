@@ -97,7 +97,7 @@ End with_cpp.
 
 Require Import skylabs.auto.core.hints.
 Lemma prove_valid {σ : genv} c :
-  SolveArith (-1 <= c <= Evaluate (int_rank.max_val int_rank.Ichar Unsigned)) ->
+  SolveArith (-1 <= c <= 255) ->
   VALID c.
 Proof.
   rewrite VALID.unlock.

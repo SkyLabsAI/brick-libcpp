@@ -64,17 +64,22 @@ Section with_cpp.
 
     #[local] Abbreviation wp_init := (wp_init tu ρ).
 
-    Lemma wp_init_initlist_std_hint ty cls aety n (base : ptr) backing Q :
+    (** The name of the constructor and the type <<size_t>> come from the ABI
+        of [tu]. [lazy] computes them: it does not normalize the other fields
+        of [tu]. *)
+    Lemma wp_init_initlist_std_hint ty cls aety n (base : ptr) backing ctor size_t Q :
       ((decompose_type ty).2, drop_qualifiers (drop_reference (type_of backing)))
         =[Vm]=> (Tnamed cls, Tarray aety n) ->
       is_scalar_type aety =[Vm]=> false ->
       std_initlist_ctor_available tu cls aety =[Vm]=> true ->
+      std_initlist_ctor tu.(abi) cls aety =[Lazy?]=> ctor ->
+      abi.size_t_type tu.(abi) =[Lazy?]=> size_t ->
       wp_init ty base
-        (Econstructor (std_initlist_ctor cls aety)
-           [Ecast Carray2ptr backing; Eint (Z.of_N n) Tsize_t] ty) Q
+        (Econstructor ctor
+           [Ecast Carray2ptr backing; Eint (Z.of_N n) size_t] ty) Q
       |-- wp_init ty base (Einitlist_std backing ty) Q.
     Proof.
-      rewrite !RedEq_eq_iff => Heq Hscalar Havail.
+      rewrite !RedEq_eq_iff => Heq Hscalar Havail <- <-.
       case: Heq => Hcls Harr.
       rewrite -(wp_init_initlist_std tu ρ cls base (decompose_type ty).1 ty backing aety n Q).
       - (* The typing side condition holds by reduction: [decltype.of_expr]
@@ -87,29 +92,31 @@ Section with_cpp.
     Qed.
     Definition wp_init_initlist_std_hint_B := [BWD] wp_init_initlist_std_hint.
 
-    Lemma wp_init_initlist_std_scalar_hint ty cls aety n (base : ptr) es aty vc Q :
+    Lemma wp_init_initlist_std_scalar_hint ty cls aety n (base : ptr) es aty vc ctor size_t Q :
       ((decompose_type ty).2,
        drop_qualifiers (drop_reference
          (type_of (Ematerialize_temp (Einitlist es None aty) vc))))
         =[Vm]=> (Tnamed cls, Tarray aety n) ->
       (is_scalar_type aety, lengthN es) =[Vm]=> (true, n) ->
       std_initlist_ctor_available tu cls aety =[Vm]=> true ->
+      std_initlist_ctor tu.(abi) cls aety =[Lazy?]=> ctor ->
+      abi.size_t_type tu.(abi) =[Lazy?]=> size_t ->
       wp_operands tu ρ es (fun vs free =>
         Forall (p : ptr) (q : Qp),
           reference_to (Tarray (erase_qualifiers aety) n) p -*
           p |-> cellsR (erase_qualifiers aety)
                   (fun v => tptsto_fuzzyR (erase_qualifiers aety) (cQp.c q) v) 0 vs -*
           wp_init_in tu (Rbind (localname.opaque 0) p ρ) ty base
-            (Econstructor (std_initlist_ctor cls aety)
+            (Econstructor ctor
                [Ecast Carray2ptr (Eopaque_ref 0 (Tref (Tarray aety n)));
-                Eint (Z.of_N n) Tsize_t] ty)
+                Eint (Z.of_N n) size_t] ty)
             (fun free' =>
                Q (free' >*> FreeTemps.release (Tarray (erase_qualifiers aety) n) p q
                     >*> free)%free))
       |-- wp_init ty base
             (Einitlist_std (Ematerialize_temp (Einitlist es None aty) vc) ty) Q.
     Proof.
-      rewrite !RedEq_eq_iff => Heq Hscalar Havail.
+      rewrite !RedEq_eq_iff => Heq Hscalar Havail <- <-.
       case: Heq => Hcls Harr. case: Hscalar => Hscalar Hlen.
       rewrite -(wp_init_initlist_std_scalar tu ρ cls base (decompose_type ty).1
                   ty es aty vc aety n Q).

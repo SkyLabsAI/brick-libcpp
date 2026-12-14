@@ -26,24 +26,24 @@ NES.Begin std.numeric_limits.
     #[local] Abbreviation ty := (Tnum sz sgn).
 
     (** <<static constexpr T min() noexcept;>> -- the least finite value of [T]. *)
-    Definition min :=
+    Definition min {info} `{!GenvAbi σ info} :=
       specify.template.func (Nscoped (N ty) (Nid "min")) [] ty [] $
-        \post[Vint (int_rank.min_val sz sgn)] emp.
+        \post[Vint (int_rank.min_val info sz sgn)] emp.
     #[global] Hint Opaque min : sl_opacity.
     #[global] Arguments min : simpl never.
-    Definition SpecFor_min := RegisterSpec min.
+    Definition SpecFor_min {info} `{!GenvAbi σ info} := RegisterSpec min.
     #[global] Existing Instance SpecFor_min.
 
     (** <<static constexpr T max() noexcept;>> -- the greatest finite value of [T]. *)
-    Definition max :=
+    Definition max {info} `{!GenvAbi σ info} :=
       specify.template.func (Nscoped (N ty) (Nid "max")) [] ty [] $
-        \post[Vint (int_rank.max_val sz sgn)] emp.
+        \post[Vint (int_rank.max_val info sz sgn)] emp.
     #[global] Hint Opaque max : sl_opacity.
     #[global] Arguments max : simpl never.
-    Definition SpecFor_max := RegisterSpec max.
+    Definition SpecFor_max {info} `{!GenvAbi σ info} := RegisterSpec max.
     #[global] Existing Instance SpecFor_max.
 
-    Definition specs := min ** max.
+    Definition specs {info} `{!GenvAbi σ info} := min ** max.
     #[global] Hint Opaque specs : typeclass_instances sl_opacity.
     #[only(knowledge)] derive specs.
   End with_cpp.

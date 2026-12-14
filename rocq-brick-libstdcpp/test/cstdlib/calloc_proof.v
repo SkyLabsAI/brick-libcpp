@@ -17,7 +17,7 @@ Section with_cpp.
      \pre{e} errnoR th 1$m e
      \post[Vbool true] errnoR th 1$m ENOMEM).
   Lemma test_calloc_overflow_ok : verify[source] "test_calloc_overflow()".
-  Proof. verify_spec; go; case_bool_decide; go. Qed.
+  Proof using MOD. verify_spec; go; case_bool_decide; go. Qed.
 
   (* The zero bytes are given back with [array_sliceR_ucharR_blockR]. *)
   cpp.spec "test_calloc_free()" with
@@ -25,7 +25,7 @@ Section with_cpp.
      \pre{e} errnoR th 1$m e
      \post Exists e', errnoR th 1$m e').
   Lemma test_calloc_free_ok : verify[source] "test_calloc_free()".
-  Proof. verify_spec; go; case_bool_decide; go. Qed.
+  Proof using MOD. verify_spec; go; case_bool_decide; go. Qed.
 
   (** Byte access to a block: view [blockR] as [anyR] bytes, and back. *)
   Section bytes.

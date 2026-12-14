@@ -111,7 +111,7 @@ Section with_cpp.
   #[program]
   Definition token_use_non_array_tu_C tu (p : ptr) (ty : type)
       (alignment : option N) (q : Qp) n (_ : TCEq (is_array_type ty) false)
-      (_ : _size_of tu ty =[Vm]=> Some n) :=
+      (_ : _size_of tu tu.(abi) ty =[Vm]=> Some n) :=
     \cancelx
     \preserving denoteModule tu
     \consuming p |-> alloc.tokenR_with_alignment (σ:=σ) ty alignment q
@@ -159,7 +159,7 @@ Section with_cpp.
   (** Resolve the alignment of a [tokenR] (see [alloc.default_new_alignment]). *)
   #[program]
   Definition token_default_alignment_C tu (p : ptr) ty q al
-    (_ : _align_of tu ty =[Vm]=> Some al) :=
+    (_ : _align_of tu tu.(abi) ty =[Vm]=> Some al) :=
     \cancelx
     \preserving denoteModule tu
     \proving p |-> alloc.tokenR_with_alignment ty (alloc.default_new_alignment ty) q
@@ -174,7 +174,7 @@ Section with_cpp.
 
   #[program]
   Definition token_default_alignment_F tu (p : ptr) ty q al
-    (_ : _align_of tu ty =[Vm]=> Some al) :=
+    (_ : _align_of tu tu.(abi) ty =[Vm]=> Some al) :=
     \fwd
     \preserving denoteModule tu
     \using p |-> alloc.tokenR_with_alignment ty (alloc.default_new_alignment ty) q
@@ -197,47 +197,47 @@ Section trivial_on_null.
   #[global] Instance operator_delete_trivial_on_null :
     DeleteTrivialOnNull source
       ("operator delete(void* )"%cpp_name, delete_operator.mk None false false) operator_delete.
-  Proof. intros ??? _. go. Qed.
+  Proof. intros ??? _ ?. go. Qed.
 
   #[global] Instance operator_delete_align_trivial_on_null :
     DeleteTrivialOnNull source
       ("operator delete(void*, enum std::align_val_t)"%cpp_name, delete_operator.mk None false true)
       operator_delete_align.
-  Proof. intros ??? [al ?]. go. Qed.
+  Proof. intros ??? [al ?] ?. go. Qed.
 
   #[global] Instance operator_delete_size_trivial_on_null :
     DeleteTrivialOnNull source
       ("operator delete(void*, unsigned long)"%cpp_name, delete_operator.mk None true false) operator_delete_size.
-  Proof. intros ??? _. go. Qed.
+  Proof. intros ??? _ ?. go. Qed.
 
   #[global] Instance operator_delete_size_align_trivial_on_null :
     DeleteTrivialOnNull source
       ("operator delete(void*, unsigned long, enum std::align_val_t)"%cpp_name, delete_operator.mk None true true)
       operator_delete_size_align.
-  Proof. intros ??? [al ?]. go. Qed.
+  Proof. intros ??? [al ?] ?. go. Qed.
 
   #[global] Instance operator_delete_array_trivial_on_null :
     DeleteTrivialOnNull source
       ("operator delete[](void* )"%cpp_name, delete_operator.mk None false false) operator_delete_array.
-  Proof. intros ??? _. go. Qed.
+  Proof. intros ??? _ ?. go. Qed.
 
   #[global] Instance operator_delete_array_align_trivial_on_null :
     DeleteTrivialOnNull source
       ("operator delete[](void*, enum std::align_val_t)"%cpp_name, delete_operator.mk None false true)
       operator_delete_array_align.
-  Proof. intros ??? [al ?]. go. Qed.
+  Proof. intros ??? [al ?] ?. go. Qed.
 
   #[global] Instance operator_delete_array_size_trivial_on_null :
     DeleteTrivialOnNull source
       ("operator delete[](void*, unsigned long)"%cpp_name, delete_operator.mk None true false)
       operator_delete_array_size.
-  Proof. intros ??? _. go. Qed.
+  Proof. intros ??? _ ?. go. Qed.
 
   #[global] Instance operator_delete_array_size_align_trivial_on_null :
     DeleteTrivialOnNull source
       ("operator delete[](void*, unsigned long, enum std::align_val_t)"%cpp_name, delete_operator.mk None true true)
       operator_delete_array_size_align.
-  Proof. intros ??? [al ?]. go. Qed.
+  Proof. intros ??? [al ?] ?. go. Qed.
 End trivial_on_null.
 
 #[global] Hint Resolve token_prove_C token_prove_0_C | 100 : sl_opacity.
