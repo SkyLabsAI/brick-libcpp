@@ -6,6 +6,9 @@ Require skylabs.brick.libstdcpp.test.vector.cpp_class.test_cpp.
 
 NES.Begin Plain.
   (* Exercise field lookup independently of fractional splitting for vector.R_alloc. *)
+  Fail #[warnings="+elpi"]
+  cpp.class "Plain" prefix "" from source dataclass[no_cfrac] { default_specs }.
+  #[warnings="-elpi.synth.default-spec-skipped"]
   cpp.class "Plain" prefix "" from source dataclass[no_cfrac] { default_specs }.
 NES.End Plain.
 

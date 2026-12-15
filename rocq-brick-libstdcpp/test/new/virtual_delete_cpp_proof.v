@@ -75,6 +75,6 @@ Section with_cpp.
     setoid_rewrite <-(bi.exist_intro demo_cpp.source).
     iExists _, _, _, _. work.
     2: normalize_ptrs; go; normalize_ptrs; go.
-    rewrite /AlignedPolyR /PolyBaseR. normalize_ptrs. work.
+    rewrite /AlignedPolyR /PolyBaseR. work.
   Qed.
 End with_cpp.
