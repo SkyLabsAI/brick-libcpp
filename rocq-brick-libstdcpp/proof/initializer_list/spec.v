@@ -127,6 +127,19 @@ NES.Begin std.
         \post Exists p, this |-> spineR (cQp.m 1) (Mk p 0)
       ).
 
+      (** The implicit move constructor. It copies the spine; the source keeps
+          its value. The implementation can copy an <<initializer_list>> that
+          is passed or returned by value with this constructor
+          ([class.temporary]/3). *)
+      cpp.spec "std::initializer_list<$ty>::initializer_list(std::initializer_list<$ty>&&)"
+        as move_ctor from source templates templates (
+        \\with
+        \this this
+        \arg{other} "" (Vptr other)
+        \prepost{q m} other |-> spineR q m
+        \post this |-> spineR (cQp.m 1) m
+      ).
+
       (** The (trivial) destructor.
 
           NOTE this is needed even though <<std::initializer_list>> owns
@@ -180,7 +193,8 @@ NES.Begin std.
           were resolved against, so this bundle is too: clients write
           <<std.initializer_list.specs ty source>>. *)
       Definition specs (tu : translation_unit) :=
-        ctor tu ** default_ctor tu ** dtor tu ** size tu ** begin tu ** end_ tu.
+        ctor tu ** default_ctor tu ** move_ctor tu ** dtor tu ** size tu **
+        begin tu ** end_ tu.
       #[global] Hint Opaque specs : typeclass_instances sl_opacity.
       #[only(knowledge)] derive specs.
     End with_cpp.
