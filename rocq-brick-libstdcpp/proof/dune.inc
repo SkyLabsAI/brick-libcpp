@@ -41,7 +41,7 @@
   (alias test_ast)
   (deps (:input inc_cctype.cpp) (glob_files_rec ../*.hpp))
   (action
-   (with-stderr-to inc_cctype_cpp.v.stderr (run %{bin:cpp2v-run} --config %{dep:../../cpp_environment} --host-tool %{bin:cpp2v} --container-tool cpp2v -- -v %{input} -o inc_cctype_cpp.v --templates=inc_cctype_cpp_templates.v  --no-elaborate --no-pruning -- -std=c++20 -stdlib=libstdc++ ))))
+   (with-stderr-to inc_cctype_cpp.v.stderr (run %{bin:cpp2v-run} --config %{dep:../../cpp_environment} --host-tool %{bin:cpp2v} --container-tool cpp2v -- -v %{input} -o inc_cctype_cpp.v --templates=inc_cctype_cpp_templates.v  --no-elaborate -- -std=c++20 -stdlib=libstdc++ ))))
  (alias (name srcs) (deps inc_cctype.cpp))
 )
 (subdir cerrno
