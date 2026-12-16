@@ -22,7 +22,7 @@ LC_ALL=C sort |
 while read i; do
   # Directories that were adapted to AST pruning; the others opt out.
   case "$i" in
-    ./cctype/*) pruning="" ;;
+    ./cctype/* | ./string/*) pruning="" ;;
     *) pruning="--no-pruning" ;;
   esac
   ./cpp2v-dune-gen.sh --toolchain ../cpp_environment -s -- $i --no-elaborate ${pruning} -- -std=c++20 -stdlib=libstdc++

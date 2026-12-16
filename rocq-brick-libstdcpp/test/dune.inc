@@ -410,7 +410,7 @@
   (alias test_ast)
   (deps (:input erase_out_of_range.cpp) (glob_files_rec ../*.hpp))
   (action
-   (with-stderr-to erase_out_of_range_cpp.v.stderr (run %{bin:cpp2v-run} --config %{dep:../../cpp_environment} --host-tool %{bin:cpp2v} --container-tool cpp2v -- -v %{input} -o erase_out_of_range_cpp.v  --no-elaborate --no-pruning -- -std=c++20 -stdlib=libstdc++ ))))
+   (with-stderr-to erase_out_of_range_cpp.v.stderr (run %{bin:cpp2v-run} --config %{dep:../../cpp_environment} --host-tool %{bin:cpp2v} --container-tool cpp2v -- -v %{input} -o erase_out_of_range_cpp.v  --no-elaborate -- -std=c++20 -stdlib=libstdc++ ))))
  (alias (name srcs) (deps erase_out_of_range.cpp))
 )
 (subdir string
@@ -419,7 +419,7 @@
   (alias test_ast)
   (deps (:input test.cpp) (glob_files_rec ../*.hpp))
   (action
-   (with-stderr-to test_cpp.v.stderr (run %{bin:cpp2v-run} --config %{dep:../../cpp_environment} --host-tool %{bin:cpp2v} --container-tool cpp2v -- -v %{input} -o test_cpp.v  --no-elaborate --no-pruning -- -std=c++20 -stdlib=libstdc++ ))))
+   (with-stderr-to test_cpp.v.stderr (run %{bin:cpp2v-run} --config %{dep:../../cpp_environment} --host-tool %{bin:cpp2v} --container-tool cpp2v -- -v %{input} -o test_cpp.v  --no-elaborate -- -std=c++20 -stdlib=libstdc++ ))))
  (alias (name srcs) (deps test.cpp))
 )
 (subdir utility

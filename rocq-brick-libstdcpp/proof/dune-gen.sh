@@ -26,7 +26,7 @@ while read i; do
   fi
   # Directories that were adapted to AST pruning; the others opt out.
   pruning="--no-pruning"
-  if [[ $i =~ ^./(cctype)/.* ]]; then
+  if [[ $i =~ ^./(cctype|string)/.* ]]; then
      pruning=""
   fi
   ./cpp2v-dune-gen.sh --toolchain ../cpp_environment -t -s ${args} -- $i --no-elaborate ${pruning} -- -std=c++20 -stdlib=libstdc++
