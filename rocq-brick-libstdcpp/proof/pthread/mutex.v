@@ -6,7 +6,7 @@ Require Import skylabs.auto.cpp.proof.
 Require Import skylabs.cpp.zeroR.
 Require Import skylabs.bi.tls_modalities_rep.
 Require Import skylabs.brick.libstdcpp.pthread.pred.
-Require Import skylabs.brick.libstdcpp.pthread.inc_hpp.
+Require Import skylabs.brick.libstdcpp.pthread.inc_pthread_cpp.
 Require Import skylabs.brick.libstdcpp.lib.lock_ghost2.
 Require Export skylabs.brick.libstdcpp.mutex.spec.base_mutex.
 Require Export skylabs.brick.libstdcpp.mutex.spec.owner_tid_mutex.
