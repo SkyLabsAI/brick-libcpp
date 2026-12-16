@@ -1,5 +1,5 @@
 Require Import skylabs.auto.cpp.prelude.proof.
-Require Import skylabs.brick.libstdcpp.mutex.inc_hpp.
+Require Import skylabs.brick.libstdcpp.mutex.inc_mutex_cpp.
 
 Module defer_lock_t.
 Section with_cpp.

@@ -12,7 +12,7 @@ Require Import skylabs.auto.cpp.prelude.spec.
 (* TODO: add this to a prelude *)
 Require Import skylabs.cpp.slice.
 
-Require Import skylabs.brick.libstdcpp.pthread.inc_hpp.
+Require Import skylabs.brick.libstdcpp.pthread.inc_pthread_cpp.
 
 Import wrap.
 

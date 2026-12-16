@@ -1,7 +1,7 @@
 Require Import skylabs.auto.cpp.spec.
 
-Require Import skylabs.brick.libstdcpp.memory.inc_hpp.
-Require Import skylabs.brick.libstdcpp.memory.inc_hpp_templates.
+Require Import skylabs.brick.libstdcpp.memory.inc_memory_cpp.
+Require Import skylabs.brick.libstdcpp.memory.inc_memory_cpp_templates.
 
 NES.Begin memory.
   Section with_cpp.
@@ -10,13 +10,13 @@ NES.Begin memory.
     Section with_ty.
       Context (ty : type).
 
-      cpp.spec "std::__addressof<$ty>($ty&)" as __addressof_spec from inc_hpp.source templates inc_hpp_templates.templates (
+      cpp.spec "std::__addressof<$ty>($ty&)" as __addressof_spec from inc_memory_cpp.source templates inc_memory_cpp_templates.templates (
         \\with
         \arg{mp} "" (Vref mp)
         \post[Vptr mp] emp
       ).
 
-      cpp.spec "std::addressof<$ty>($ty&)" as addressof_spec from inc_hpp.source templates inc_hpp_templates.templates (
+      cpp.spec "std::addressof<$ty>($ty&)" as addressof_spec from inc_memory_cpp.source templates inc_memory_cpp_templates.templates (
         \\with
         \arg{mp} "" (Vref mp)
         \post[Vptr mp] emp

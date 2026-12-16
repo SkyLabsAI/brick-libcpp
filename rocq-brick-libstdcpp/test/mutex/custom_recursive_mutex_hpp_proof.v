@@ -600,7 +600,7 @@ Module custom_recursive_mutex.
         premises for thread IDs. The hash wrappers and destructors are proved
         in [thread.spec]. *)
     Definition standard_library_specs : mpred :=
-      denoteModule thread_hpp.source **
+      denoteModule inc_thread_cpp.source **
       mutex.ctor_spec ** mutex.dtor_spec **
       mutex.lock_spec_alt ** mutex.unlock_spec_alt ** mutex.try_lock_spec_alt **
       std.atomic.ctor Tulong ** std.atomic.dtor Tulong **
@@ -616,7 +616,7 @@ Module custom_recursive_mutex.
     Proof using MOD.
       rewrite /standard_library_specs.
       iIntros "[Hsource [#Hthread Hspecs]]".
-      iDestruct (observe [| thread_hpp.source ⊧ σ |] with "Hthread") as "%THREADMOD".
+      iDestruct (observe [| inc_thread_cpp.source ⊧ σ |] with "Hthread") as "%THREADMOD".
       iCombine "Hsource Hthread Hspecs" as "Hpre". iRevert "Hpre".
       work.
       wapply (ctor_proof source (is_module_le _)).

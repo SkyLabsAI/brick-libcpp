@@ -1,4 +1,4 @@
-#include "inc.hpp"
+#include <semaphore>
 
 using namespace std;
 

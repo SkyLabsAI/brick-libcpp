@@ -3,7 +3,7 @@ Require Import skylabs.auto.cpp.prelude.proof.
 Require Import skylabs.brick.libstdcpp.runtime.pred.
 Require Import skylabs.brick.libstdcpp.lib.lock_ghost2.
 Export lock_ghost2.mutex_set_G (mutex_set_G).
-Require Import skylabs.brick.libstdcpp.thread.thread_hpp.
+Require Import skylabs.brick.libstdcpp.thread.inc_thread_cpp.
 
 Import linearity.
 

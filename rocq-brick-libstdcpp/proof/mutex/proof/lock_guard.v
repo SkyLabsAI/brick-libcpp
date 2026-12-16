@@ -6,7 +6,7 @@ Require Import skylabs.brick.libstdcpp.shared_mutex.shared_mutex.
 Require Import skylabs.brick.libstdcpp.mutex.spec.lock_guard.
 Require Import skylabs.brick.libstdcpp.mutex.requirements.
 
-Require Import skylabs.brick.libstdcpp.mutex.inc_hpp.
+Require Import skylabs.brick.libstdcpp.mutex.inc_mutex_cpp.
 
 Import linearity.
 
@@ -445,8 +445,6 @@ Section with_std_unique_lock_mutex.
     unfold unique_lock.lock_spec, inner_lock_spec.
     rewrite specify_notation.template_specify.unlock.
     cbn.
-    have -> : resolve_value source "std::unique_lock<std::mutex>"%cpp_name = None
-      by vm_compute.
     change (specify.exact.method "std::unique_lock<std::mutex>::lock()"
       function_qualifiers.N Tvoid []
       (\this this
@@ -470,8 +468,6 @@ Section with_std_unique_lock_mutex.
     unfold unique_lock.unlock_spec, inner_unlock_spec.
     rewrite specify_notation.template_specify.unlock.
     cbn.
-    have -> : resolve_value source "std::unique_lock<std::mutex>"%cpp_name = None
-      by vm_compute.
     change (specify.exact.method "std::unique_lock<std::mutex>::unlock()"
       function_qualifiers.N Tvoid []
       (\this this

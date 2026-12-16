@@ -4,7 +4,7 @@
  * See the LICENSE-BedRock file in the repository root for details.
  *)
 Require Import skylabs.brick.libstdcpp.pthread.pred.
-Require Import skylabs.brick.libstdcpp.pthread.inc_hpp.
+Require Import skylabs.brick.libstdcpp.pthread.inc_pthread_cpp.
 Require Export skylabs.brick.libstdcpp.pthread.mutex.
 
 Require Export skylabs.bi.tls_modalities.
