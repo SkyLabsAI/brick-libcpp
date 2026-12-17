@@ -156,35 +156,50 @@ Section with_cpp.
   #[global] Instance token_learn : Cbn (Learn (learn_eq ==> learn_eq ==> learn_eq ==> any ==> learn_hints.fin) alloc.tokenR_with_alignment).
   Proof. solve_learnable. Qed.
 
+  (** [alloc.default_new_alignment] from the ABI of [tu], or [None] if the
+      alignment of [ty] is not known. The hints below compute it with one
+      [vm_compute]. *)
+  Definition default_new_alignment_tu (tu : translation_unit) (ty : type)
+    : option (option N) :=
+    (fun al => if (STDCPP_DEFAULT_NEW_ALIGNMENT tu.(abi) <? al)%N then Some al else None)
+      <$> _align_of tu tu.(abi) ty.
+
+  Lemma default_new_alignment_tu_ok tu ty oal :
+    tu ⊧ σ ->
+    default_new_alignment_tu tu ty = Some oal ->
+    alloc.default_new_alignment ty = oal.
+  Proof.
+    rewrite /default_new_alignment_tu => ? /fmap_Some [al [Hal ->]].
+    by rewrite /alloc.default_new_alignment (_align_of_ok _ _ _ Hal) (genv_abi_tu tu).
+  Qed.
+
   (** Resolve the alignment of a [tokenR] (see [alloc.default_new_alignment]). *)
   #[program]
-  Definition token_default_alignment_C tu (p : ptr) ty q al
-    (_ : _align_of tu tu.(abi) ty =[Vm]=> Some al) :=
+  Definition token_default_alignment_C tu (p : ptr) ty q oal
+    (_ : default_new_alignment_tu tu ty =[Vm]=> Some oal) :=
     \cancelx
     \preserving denoteModule tu
     \proving p |-> alloc.tokenR_with_alignment ty (alloc.default_new_alignment ty) q
-    \through p |-> alloc.tokenR_with_alignment ty
-      (if (STDCPP_DEFAULT_NEW_ALIGNMENT <? al)%N then Some al else None) q
+    \through p |-> alloc.tokenR_with_alignment ty oal q
     \end.
   Next Obligation.
     intros * Hal%RedEq_eq. iIntros "#M T".
     iDestruct (observe [| _ ⊧ _ |] with "M") as %?.
-    by rewrite /alloc.default_new_alignment (_align_of_ok _ _ _ Hal).
+    by rewrite (default_new_alignment_tu_ok _ _ _ _ Hal).
   Qed.
 
   #[program]
-  Definition token_default_alignment_F tu (p : ptr) ty q al
-    (_ : _align_of tu tu.(abi) ty =[Vm]=> Some al) :=
+  Definition token_default_alignment_F tu (p : ptr) ty q oal
+    (_ : default_new_alignment_tu tu ty =[Vm]=> Some oal) :=
     \fwd
     \preserving denoteModule tu
     \using p |-> alloc.tokenR_with_alignment ty (alloc.default_new_alignment ty) q
-    \deduce p |-> alloc.tokenR_with_alignment ty
-      (if (STDCPP_DEFAULT_NEW_ALIGNMENT <? al)%N then Some al else None) q
+    \deduce p |-> alloc.tokenR_with_alignment ty oal q
     \end.
   Next Obligation.
     intros * Hal%RedEq_eq. iIntros "[#M T]".
     iDestruct (observe [| _ ⊧ _ |] with "M") as %?.
-    iFrame "M". by rewrite /alloc.default_new_alignment (_align_of_ok _ _ _ Hal).
+    iFrame "M". by rewrite (default_new_alignment_tu_ok _ _ _ _ Hal).
   Qed.
 
 End with_cpp.
