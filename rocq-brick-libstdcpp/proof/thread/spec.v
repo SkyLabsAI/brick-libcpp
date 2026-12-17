@@ -144,6 +144,15 @@ Section with_cpp.
     \prepost{q o} other |-> thread_idR q o
     \post this |-> thread_idR 1$m o).
 
+  (** The implementation can copy a <<std::thread::id>> that is passed or
+      returned by value with this constructor ([class.temporary]/3). *)
+  cpp.spec (move_ctor "std::thread::id")
+      as thread_id_move_ctor_spec from source with (
+    \this this
+    \arg{other} "" (Vptr other)
+    \prepost{q o} other |-> thread_idR q o
+    \post this |-> thread_idR 1$m o).
+
   cpp.spec (dtor "std::thread::id") as thread_id_dtor_spec from source with (
     \this this
     \pre{o} this |-> thread_idR 1$m o
@@ -300,4 +309,43 @@ Section hash_proofs.
     Qed.
   End with_hash_module.
 End hash_proofs.
+
+(** The move constructor, and its use for copies through a temporary.
+    The [NrvoMove] instance must be stated on a translation unit that is a
+    part of each client translation unit. [verify[...]] minimizes the
+    translation unit of the client: it keeps only the symbols that the
+    function uses and the types they need. Thus the instance is stated on
+    [thread_id_tu], which has only the move constructor and the destructor of
+    <<std::thread::id>>, and the types they need. *)
+Definition thread_id_tu : translation_unit :=
+  vm_computed_minimized inc_thread_cpp.source
+    ["std::thread::id::id(std::thread::id&&)"; "std::thread::id::~id()"]%cpp_name.
+
+Section thread_id_move.
+  Context `{Σ : cpp_logic, σ : genv}.
+
+  Lemma thread_id_move_ctor_ok `{MOD : inc_thread_cpp.source ⊧ σ} :
+    verify[inc_thread_cpp.source] thread_id_move_ctor_spec.
+  Proof.
+    verify_spec. rewrite thread_idR.unlock. go.
+    rewrite thread_idR.unlock. go.
+  Qed.
+
+  #[local] Hint Opaque _local : sl_opacity.
+
+  (** The move constructor copies the value, and the destructor only consumes
+      it. Thus [go] does a copy through a temporary ([class.temporary]/3) in
+      one goal. *)
+  #[global] Instance thread_id_nrvo_move :
+    NrvoMove thread_id_tu "std::thread::id"
+      "std::thread::id::id(std::thread::id&&)" "std::thread::id"
+      thread_id_move_ctor_spec thread_id_dtor_spec
+      (thread_idR 1$m) (thread_idR 1$m).
+  Proof.
+    split; [intros; go|].
+    intros v addr Q; iIntros "(#D & #M & R)".
+    iDestruct (observe [| thread_id_tu ⊧ σ |] with "M") as "%".
+    rewrite -(interp_elim_delete _ None); iStopProof; go.
+  Qed.
+End thread_id_move.
 End thread_id_specs.

@@ -104,6 +104,12 @@ Section with_cpp.
     \pre [| p = nullptr |]
     \post this |-> unspecR 1$m).
 
+  cpp.spec "std::__cmp_cat::__unspec::__unspec(std::__cmp_cat::__unspec&&)" as unspec_move_ctor from source with (
+    \this this
+    \arg{pother} "" (Vptr pother)
+    \prepost{q} pother |-> unspecR q
+    \post this |-> unspecR 1$m).
+
   cpp.spec "std::__cmp_cat::__unspec::~__unspec()" as unspec_dtor from source with (
     \this this
     \pre this |-> unspecR 1$m
@@ -252,6 +258,7 @@ Section with_cpp.
     strong_to_partial **
     weak_to_partial **
     unspec_ctor **
+    unspec_move_ctor **
     unspec_dtor **
     partial_ordering_eq_unspec **
     partial_ordering_lt_unspec **
