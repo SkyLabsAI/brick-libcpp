@@ -8,9 +8,9 @@
 // reachable from this file, so it must use everything that they rely on.
 #include <compare>
 
-void use_strong(std::strong_ordering o) {}
-void use_weak(std::weak_ordering o) {}
-void use_partial(std::partial_ordering o) {}
 using std::is_eq;
 using std::is_gt;
 using std::is_lt;
+using std::partial_ordering;
+using std::strong_ordering;
+using std::weak_ordering;

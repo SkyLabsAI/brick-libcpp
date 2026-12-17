@@ -8,4 +8,4 @@
 // reachable from this file, so it must use everything that they rely on.
 #include <shared_mutex>
 
-void use_shared_mutex() { std::shared_mutex m; }
+using std::shared_mutex;

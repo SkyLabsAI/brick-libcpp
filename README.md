@@ -60,3 +60,24 @@ dune build fmdeps/brick-libcpp
 
 For Docker-backed builds, see the
 [BRiCk Docker setup documentation](https://github.com/SkyLabsAI/BRiCk/blob/main/rocq-skylabs-cpp2v/scripts/README.md).
+
+### Drivers
+
+The specifications of a header are stated against the AST of a small driver that
+lives next to them, like `rocq-brick-libstdcpp/proof/vector/inc_vector.cpp`.
+`cpp2v` only keeps what is reachable from the driver itself, so it must mention
+everything that the specifications rely on. Keep drivers as small as possible,
+and use the first of the following forms that is sufficient:
+
+- `using std::is_eq;` keeps all the overloads of a function, a whole class, or
+  the generic version of a template. It does not instantiate templates, and does
+  not create implicit members, such as a defaulted copy constructor.
+- `void use_vector() { std::vector<int> v; }` also instantiates the templates,
+  creates the implicit members, and expands the macros that the code uses. Only
+  the member functions that are used get a body, and only the overloads that are
+  called are kept.
+- `template class std::lock_guard<std::mutex>;` instantiates all the members of
+  a class template, with their bodies. Use it to verify these members.
+
+If a specification is rejected because its C++ name is unknown, then something
+is probably missing from the driver.
