@@ -359,13 +359,26 @@ Section with_cpp.
       [std.array.R] against libstdc++'s layout rather than against an assumed
       specification. *)
 
+  Local Lemma get_split (xs pre post : list Z) (i x : Z) :
+    xs = pre ++ x :: post ->
+    list.ListSizeZ pre i ->
+    x = xs !!! i.
+  Proof.
+    move => -> [<-].
+    by rewrite /lookup_total /map_lookup_total lookupZ_app bool_decide_eq_false_2
+      ?Z.sub_diag; last lia.
+  Qed.
+
   cpp.spec "BraceInitThenGet(unsigned long)" as brace_init_then_get_spec with
     (\arg{i} "i" (Vint i)
      \require 0 ≤ i < 3
      \post[Vint ([1; 2; 3] !!! i)] emp).
 
   Lemma brace_init_then_get_ok : verify[ source ] brace_init_then_get_spec.
-  Proof using MOD. verify_spec; go. Qed.
+  Proof using MOD.
+    verify_spec; go.
+    iPureIntro. eapply get_split; eassumption.
+  Qed.
 
   cpp.spec "BraceInitAssignmentThenGet(unsigned long)" as brace_init_assignment_then_get_spec with
     (\arg{i} "i" (Vint i)
@@ -373,7 +386,10 @@ Section with_cpp.
      \post[Vint ([1; 2; 3] !!! i)] emp).
 
   Lemma brace_init_assignment_then_get_ok : verify[ source ] brace_init_assignment_then_get_spec.
-  Proof using MOD. verify_spec; go. Qed.
+  Proof using MOD.
+    verify_spec; go.
+    iPureIntro. eapply get_split; eassumption.
+  Qed.
 
   cpp.spec "BraceInitThenGetU(unsigned long)" as brace_init_then_get_u_spec with
     (\arg{i} "i" (Vint i)
@@ -381,7 +397,10 @@ Section with_cpp.
      \post[Vint ([1; 2; 3; 4; 5] !!! i)] emp).
 
   Lemma brace_init_then_get_u_ok : verify[ source ] brace_init_then_get_u_spec.
-  Proof using MOD. verify_spec; go. Qed.
+  Proof using MOD.
+    verify_spec; go.
+    iPureIntro. eapply get_split; eassumption.
+  Qed.
 
   (** LIMITATION: a short initializer list value-initializes the remaining
       elements, which the AST records as an [Einitlist] carrying a filler
@@ -405,7 +424,11 @@ Section with_cpp.
       with a symbolic one the leftover total lookup ends up in the premise of a
       wand, where the [Normalize] hint that handles it elsewhere cannot reach it. *)
   Lemma brace_init_value_then_get_ok : verify[ source ] brace_init_value_then_get_spec.
-  Proof using MOD. verify_spec; go using prim.primR_aggressiveC. Qed.
+  Proof using MOD.
+    verify_spec; go using prim.primR_aggressiveC.
+    iPureIntro.
+    match goal with H : replicateN 3 0 = _ |- _ => injection H; congruence end.
+  Qed.
 
   cpp.spec "BraceInitNestedThenGet(unsigned long, unsigned long)"
     as brace_init_nested_then_get_spec with
