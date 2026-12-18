@@ -158,33 +158,35 @@ Section with_cpp.
 
   (** Resolve the alignment of a [tokenR] (see [alloc.default_new_alignment]). *)
   #[program]
-  Definition token_default_alignment_C tu (p : ptr) ty q al
-    (_ : _align_of tu tu.(abi) ty =[Vm]=> Some al) :=
+  Definition token_default_alignment_C tu (p : ptr) ty q al over
+    (_ : _align_of tu tu.(abi) ty =[Vm]=> Some al)
+    (_ : (STDCPP_DEFAULT_NEW_ALIGNMENT tu.(abi) <? al)%N =[Vm]=> over) :=
     \cancelx
     \preserving denoteModule tu
     \proving p |-> alloc.tokenR_with_alignment ty (alloc.default_new_alignment ty) q
     \through p |-> alloc.tokenR_with_alignment ty
-      (if (STDCPP_DEFAULT_NEW_ALIGNMENT <? al)%N then Some al else None) q
+      (if over then Some al else None) q
     \end.
   Next Obligation.
-    intros * Hal%RedEq_eq. iIntros "#M T".
+    intros * Hal%RedEq_eq Hover%RedEq_eq. iIntros "#M T".
     iDestruct (observe [| _ ⊧ _ |] with "M") as %?.
-    by rewrite /alloc.default_new_alignment (_align_of_ok _ _ _ Hal).
+    by rewrite /alloc.default_new_alignment (_align_of_ok _ _ _ Hal) (genv_abi_tu tu) // Hover.
   Qed.
 
   #[program]
-  Definition token_default_alignment_F tu (p : ptr) ty q al
-    (_ : _align_of tu tu.(abi) ty =[Vm]=> Some al) :=
+  Definition token_default_alignment_F tu (p : ptr) ty q al over
+    (_ : _align_of tu tu.(abi) ty =[Vm]=> Some al)
+    (_ : (STDCPP_DEFAULT_NEW_ALIGNMENT tu.(abi) <? al)%N =[Vm]=> over) :=
     \fwd
     \preserving denoteModule tu
     \using p |-> alloc.tokenR_with_alignment ty (alloc.default_new_alignment ty) q
     \deduce p |-> alloc.tokenR_with_alignment ty
-      (if (STDCPP_DEFAULT_NEW_ALIGNMENT <? al)%N then Some al else None) q
+      (if over then Some al else None) q
     \end.
   Next Obligation.
-    intros * Hal%RedEq_eq. iIntros "[#M T]".
+    intros * Hal%RedEq_eq Hover%RedEq_eq. iIntros "[#M T]".
     iDestruct (observe [| _ ⊧ _ |] with "M") as %?.
-    iFrame "M". by rewrite /alloc.default_new_alignment (_align_of_ok _ _ _ Hal).
+    iFrame "M". by rewrite /alloc.default_new_alignment (_align_of_ok _ _ _ Hal) (genv_abi_tu tu) // Hover.
   Qed.
 
 End with_cpp.
