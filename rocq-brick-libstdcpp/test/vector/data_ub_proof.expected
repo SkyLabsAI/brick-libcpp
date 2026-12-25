@@ -12,8 +12,8 @@
   GUARDS : GWs.GUARDS
   _x_ : valid<"int"> 1
   _H_0 : 0 ≤ 0 + 1
-  _H_1 : list.ListSizeZ [1] (0 + 1 - 0)
-  _H_2 : 0 < 0 + 1
+  _H_1 : ListSizeZ [1] (0 + 1 - 0)
+  H : 0 < 0 + 1
   p : ptr
   ============================
   _ : denoteModule vm_computed_minimized_translation_unit

@@ -283,6 +283,9 @@ Section with_cpp.
     Proof using MOD.
       verify_spec.
       go.
+      (* The first erase leaves [2; 3], and the returned iterator points at 2. *)
+      match goal with H : [2; 3] !! _ = Some _ |- _ => injection H as <- end.
+      go.
     Qed.
     Definition test_erase_B := [LINK source] test_erase_ok.
     #[local] Hint Resolve test_erase_B : sl_opacity.
