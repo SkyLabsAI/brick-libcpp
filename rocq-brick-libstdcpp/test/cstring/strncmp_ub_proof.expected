@@ -10,7 +10,7 @@
   a_addr, _x_0 : ptr
   GUARDS : GWs.GUARDS
   _H_0 : 0 ≤ 1
-  _H_1 : list.ListSizeZ [97%N] (1 - 0)
+  _H_1 : ListSizeZ [97%N] (1 - 0)
   H : 0 < 1
   _x_ : valid<"char"> (Vchar 97)
   p : ptr
@@ -47,7 +47,7 @@
   a_addr, _x_0 : ptr
   GUARDS : GWs.GUARDS
   _H_0 : 0 ≤ 1
-  _H_1 : list.ListSizeZ [97%N] (1 - 0)
+  _H_1 : ListSizeZ [97%N] (1 - 0)
   H : 0 < 1
   _x_ : valid<"char"> (Vchar 97)
   p : ptr
