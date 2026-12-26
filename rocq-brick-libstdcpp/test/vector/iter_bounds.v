@@ -53,7 +53,7 @@ Section with_cpp.
   Lemma deref_first_ok : verify[source] deref_first_spec.
   Proof.
     verify_spec; go.
-    iExists (_, _). iFrame. iIntros "?". go.
+    iExists (_, _). iFrame. go.
   Qed.
 
   Lemma inc_to_end_ok : verify[source] inc_to_end_spec.
