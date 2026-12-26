@@ -6,6 +6,7 @@
  *)
 Require Import skylabs.auto.cpp.spec.
 Require Import skylabs.bi.weakly_objective.
+Require Import skylabs.base_logic.tls_modalities.
 Require Import skylabs.cpp.spec.concepts.
 Require skylabs.brick.libstdcpp.atomic.inc_int_cpp.
 
@@ -56,5 +57,13 @@ Module Type ATOMIC_PREDS.
 End ATOMIC_PREDS.
 
 Declare Module atomic : ATOMIC_PREDS.
+
+Section R_weakly_objectiveR.
+  Context `{Σ : cpp_logic} {σ : genv} `{PV : @PrimVal ty A}.
+
+  (** The [Rep]-level form, so that [_at_weakly_objective] applies. *)
+  #[global] Instance R_weakly_objectiveR q x : WeaklyObjectiveR (atomic.R ty q x).
+  Proof. apply WeaklyObjectiveR_monPred_at => p. apply _. Qed.
+End R_weakly_objectiveR.
 
 NES.End std.atomic.
