@@ -293,11 +293,11 @@ Section with_cpp.
   Theorem test_from_specs :
     denoteModule join_reuse_cycle_cpp.source **
     pthread.create_spec ** pthread.join_spec ** abort_spec **
-    get_id_spec ** thread_id_copy_ctor_spec ** thread_id_dtor_spec **
-    thread_id_eq_spec ** thread_id_move_assign_spec
+    get_id_spec ** thread_id_copy_ctor_spec ** thread_id_move_ctor_spec **
+    thread_id_dtor_spec ** thread_id_eq_spec ** thread_id_move_assign_spec
     |-- test_spec.
   Proof using MOD.
-    iIntros "(#M & #C & #J & #A & #G & #CC & #D & #E & #MA)".
+    iIntros "(#M & #C & #J & #A & #G & #CC & #MC & #D & #E & #MA)".
     iAssert take_st_spec as "#T". { iApply (take_st_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"). }
     iAssert publish_spec as "#P". { iApply (publish_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"). }
     iAssert load_failed_spec as "#L". { iApply (load_failed_ok join_reuse_cycle_cpp.source (is_module_le _) with "M"). }

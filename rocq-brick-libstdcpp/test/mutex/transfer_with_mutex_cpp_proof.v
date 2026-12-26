@@ -108,6 +108,28 @@ Definition account_call (cl : name) : name :=
   Ninst (Nscoped "C" (Nfunction function_qualifiers.N "call" [Tnamed cl]))
     [Atype (Tnamed cl)].
 
+(** The move constructors of the two closure types. *)
+Definition closure_move_ctor (cl : name) : name :=
+  Nscoped cl (Nctor [Trv_ref (Tnamed cl)]).
+
+(** The state of the two closure objects. Each capture is a reference. Thus
+    the state is the address of each object that a capture refers to. *)
+sl.lock
+Definition outer_closureR `{Σ : cpp_logic, σ : genv} (pto pi : ptr) : Rep :=
+  structR "transfer(C&, C&, unsigned long)::@0" 1$m **
+  _field "transfer(C&, C&, unsigned long)::@0::to" |-> refR<"C"> 1$m pto **
+  _field "transfer(C&, C&, unsigned long)::@0::i" |-> refR<Tulong> 1$m pi.
+#[only(type_ptr,lazy_unfold)] derive outer_closureR.
+
+sl.lock
+Definition inner_closureR `{Σ : cpp_logic, σ : genv} (pbalance pi : ptr) : Rep :=
+  structR "transfer(C&, C&, unsigned long)::@0::operator()(unsigned long&) const::@0" 1$m **
+  _field "transfer(C&, C&, unsigned long)::@0::operator()(unsigned long&) const::@0::from_balance"
+    |-> refR<Tulong> 1$m pbalance **
+  _field "transfer(C&, C&, unsigned long)::@0::operator()(unsigned long&) const::@0::i"
+    |-> refR<Tulong> 1$m pi.
+#[only(type_ptr,lazy_unfold)] derive inner_closureR.
+
 Section class_C.
   Context `{Σ : cpp_logic, σ : genv}.
   Context {HAS_THREADS : HasStdThreads Σ}.
@@ -132,7 +154,10 @@ Section class_C.
   #[local] Hint Resolve learn_balance_args_C : br_hints.
 
   (** [C::call] supplies the code of the callback being invoked. The two
-      specializations need not share a translation unit. *)
+      specializations need not share a translation unit. The call operator
+      of the outer closure copies the inner closure ([class.temporary]/3).
+      Minimization adds the move constructor and the destructor of the inner
+      closure to [outer_module]. *)
   Definition outer_module : translation_unit :=
     vm_computed_minimized source [lambda_call outer_lambda].
   Definition inner_module : translation_unit :=
@@ -453,6 +478,84 @@ Section clients.
   cpp.spec (Nscoped outer_lambda Ndtor) from source inline.
   cpp.spec (Nscoped inner_lambda Ndtor) from source inline.
 
+  #[local] Instance outer_closureR_learn :
+    Cbn (Learn (learn_eq ==> learn_eq ==> learn_hints.fin) outer_closureR).
+  Proof. solve_learnable. Qed.
+  #[local] Instance inner_closureR_learn :
+    Cbn (Learn (learn_eq ==> learn_eq ==> learn_hints.fin) inner_closureR).
+  Proof. solve_learnable. Qed.
+
+  (** The implementation can copy a closure object that is passed by value
+      with its move constructor ([class.temporary]/3). The move constructor
+      copies the references, and keeps the source. *)
+  cpp.spec (closure_move_ctor outer_lambda)
+      as outer_move_ctor_spec from source with (
+    \this this
+    \arg{other} "" (Vptr other)
+    \prepost{pto pi} other |-> outer_closureR pto pi
+    \post this |-> outer_closureR pto pi).
+  cpp.spec (closure_move_ctor inner_lambda)
+      as inner_move_ctor_spec from source with (
+    \this this
+    \arg{other} "" (Vptr other)
+    \prepost{pbalance pi} other |-> inner_closureR pbalance pi
+    \post this |-> inner_closureR pbalance pi).
+
+  Lemma outer_move_ctor_ok : verify[source] outer_move_ctor_spec.
+  Proof. verify_spec; go. Qed.
+
+  Lemma inner_move_ctor_ok : verify[source] inner_move_ctor_spec.
+  Proof. verify_spec; go. Qed.
+
+  (** [verify[...]] minimizes the translation unit of the client: it keeps
+      only the symbols that the function uses and the types they need. Thus
+      each [NrvoMove] instance is stated on a translation unit that has only
+      the move constructor and the destructor of the closure type, and the
+      types they need. *)
+  Definition outer_closure_tu : translation_unit :=
+    vm_computed_minimized source
+      [closure_move_ctor outer_lambda;
+       Nscoped outer_lambda Ndtor].
+  Definition inner_closure_tu : translation_unit :=
+    vm_computed_minimized source
+      [closure_move_ctor inner_lambda;
+       Nscoped inner_lambda Ndtor].
+
+  Section closure_copy.
+    #[local] Hint Opaque _local : sl_opacity.
+
+    (** The move constructor keeps the source, and the destructor is inlined
+        ([emp] is its specification). Thus [go] does a copy through a
+        temporary ([class.temporary]/3) in one goal. *)
+    #[global] Instance outer_closure_nrvo_move :
+      NrvoMove outer_closure_tu (Tnamed outer_lambda)
+        (closure_move_ctor outer_lambda)
+        (Tnamed outer_lambda) outer_move_ctor_spec emp
+        (fun st : ptr * ptr => outer_closureR st.1 st.2)
+        (fun st : ptr * ptr => outer_closureR st.1 st.2).
+    Proof.
+      split.
+      - intros ρ x p [pto pi]. go.
+      - intros [pto pi] addr Q; iIntros "(_ & #M & ?)".
+        iDestruct (observe [| outer_closure_tu ⊧ σ |] with "M") as "%".
+        rewrite -(interp_elim_delete _ None); iStopProof; go.
+    Qed.
+
+    #[global] Instance inner_closure_nrvo_move :
+      NrvoMove inner_closure_tu (Tnamed inner_lambda)
+        (closure_move_ctor inner_lambda)
+        (Tnamed inner_lambda) inner_move_ctor_spec emp
+        (fun st : ptr * ptr => inner_closureR st.1 st.2)
+        (fun st : ptr * ptr => inner_closureR st.1 st.2).
+    Proof.
+      split.
+      - intros ρ x p [pbalance pi]. go.
+      - intros [pbalance pi] addr Q; iIntros "(_ & #M & ?)".
+        iDestruct (observe [| inner_closure_tu ⊧ σ |] with "M") as "%".
+        rewrite -(interp_elim_delete _ None); iStopProof; go.
+    Qed.
+  End closure_copy.
+
   (* transfer balance with sequential ownership of the balances *)
   cpp.spec "transfer_seq(unsigned long&, unsigned long&, unsigned long)"
       as transfer_seq_spec from source with (
@@ -486,7 +589,11 @@ Section clients.
     iIntros "[HR HK]". iApply "HK". iFrame.
   Qed.
 
-  Lemma transfer_general_ok : inner_call_spec ** transfer_seq_spec |-- verify[source] transfer_general_spec.
+  (** The dependencies of the inlined call operator of the outer closure are
+      premises: [verify[...]] does not find them. *)
+  Lemma transfer_general_ok :
+    inner_call_spec ** transfer_seq_spec ** inner_move_ctor_spec |--
+      verify[source] transfer_general_spec.
   Proof.
     verify_shift; go.
     iExists qfrom. go.
@@ -543,7 +650,9 @@ Section clients.
   Lemma transfer_general_link :
     denoteModule source ** outer_call_spec ** inner_call_spec |-- transfer_general_spec.
   Proof.
-    work. wapply transfer_general_ok. wapply (transfer_seq_ok source (is_module_le _)). work.
+    work. wapply transfer_general_ok. wapply (transfer_seq_ok source (is_module_le _)).
+    wapply (outer_move_ctor_ok source (is_module_le _)).
+    wapply (inner_move_ctor_ok source (is_module_le _)). work.
     iApply (denoteModule_weaken source _ with "[#$]"). exact (is_module_le _).
   Qed.
 
@@ -572,7 +681,9 @@ Section clients.
     iExists qfrom, qto. work.
   Qed.
 
-  Lemma transfer_ok : inner_call_spec ** transfer_seq_spec |-- verify[source] transfer_spec.
+  Lemma transfer_ok :
+    inner_call_spec ** transfer_seq_spec ** inner_move_ctor_spec |--
+      verify[source] transfer_spec.
   Proof. work. wapply transfer_specialize. wapply transfer_general_ok. work. Qed.
 
   Lemma transfer_link :
