@@ -46,7 +46,7 @@ Section with_cpp.
 
   Context (ρ : region).
 
-  Lemma wp_new_aligned_token aty oinit Q sz al :
+  Lemma wp_new_aligned_token aty oinit Q sz al cleanup :
     size_of σ aty = Some sz -> align_of aty = Some al ->
     valid<"unsigned long"> sz -> valid<"unsigned long"> al ->
     is_array_type aty = false ->
@@ -58,7 +58,7 @@ Section with_cpp.
     wp_operand source ρ
       (Enew ("operator new(unsigned long, enum std::align_val_t)"%cpp_name,
              "void*(unsigned long, enum std::align_val_t)"%cpp_type)
-            [] (new_form.Allocating true) aty None oinit) Q.
+            [] (new_form.Allocating true) aty None oinit cleanup) Q.
   Proof.
     intros Hsz Hal Hv1 Hv2 Harr; have Hsup := supported_alignment_of_type _ _ Hal.
     iIntros "#M #S K".
