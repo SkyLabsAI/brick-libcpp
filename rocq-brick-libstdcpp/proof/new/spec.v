@@ -14,7 +14,7 @@ Section with_cpp.
      \post{p}[Vptr p]
         if bool_decide (p = nullptr) then emp
         else p |-> (blockR sz 1$m **
-                    alignedR STDCPP_DEFAULT_NEW_ALIGNMENT **
+                    alignedR (STDCPP_DEFAULT_NEW_ALIGNMENT source.(abi)) **
                     allocatedR 1 false None sz)).
 
   cpp.spec "operator new(std::size_t, enum std::align_val_t, const std::nothrow_t&)" as operator_new_align_nothrow with
@@ -68,7 +68,7 @@ Section with_cpp.
        \post{p}[Vptr p]
           if bool_decide (p = nullptr) then emp
           else p |-> (blockR sz 1$m **
-                      alignedR STDCPP_DEFAULT_NEW_ALIGNMENT **
+                      alignedR (STDCPP_DEFAULT_NEW_ALIGNMENT source.(abi)) **
                       allocatedR 1 true None sz)).
 
   cpp.spec "operator new[](std::size_t, enum std::align_val_t, const std::nothrow_t&)" as operator_new_array_align_nothrow with
