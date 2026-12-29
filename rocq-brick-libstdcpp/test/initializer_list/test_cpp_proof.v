@@ -121,22 +121,9 @@ Section with_cpp.
         of the argument ([class.temporary]/3). This instance lets [go] do the
         copy with the move constructor, in one goal. Like the other
         <<std::initializer_list>> specifications, the specification of the move
-        constructor is axiomatized. [verify[...]] minimizes the translation
-        unit of each function, thus the instance is stated on a translation
-        unit that has only the move constructor and the destructor, and the
-        types they need. *)
-    Definition il_int_tu : translation_unit :=
-      vm_computed_minimized source
-        ["std::initializer_list<int>::initializer_list(std::initializer_list<int>&&)";
-         "std::initializer_list<int>::~initializer_list()"]%cpp_name.
-
-    #[local] Instance il_int_nrvo_move :
-      NrvoMove il_int_tu (std.initializer_list.T Tint)
-        "std::initializer_list<int>::initializer_list(std::initializer_list<int>&&)"
-        (std.initializer_list.T Tint)
-        (std.initializer_list.move_ctor Tint source) (std.initializer_list.dtor Tint source)
-        (fun m => spineR 1$m m) (fun m => spineR 1$m m).
-    Proof. split; go. Qed.
+        constructor is axiomatized. *)
+    #[local] cpp.nrvo_move "std::initializer_list<int>" prefix "il_int_" from source
+      with (fun m => spineR 1$m m).
 
     Lemma il_size_ok : verify[ source ] il_size_spec.
     Proof using MOD. verify_spec. go. Qed.
