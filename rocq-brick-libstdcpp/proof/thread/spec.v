@@ -309,16 +309,7 @@ Section hash_proofs.
   End with_hash_module.
 End hash_proofs.
 
-(** The move constructor, and its use for copies through a temporary.
-    The [NrvoMove] instance must be stated on a translation unit that is a
-    part of each client translation unit. [verify[...]] minimizes the
-    translation unit of the client: it keeps only the symbols that the
-    function uses and the types they need. Thus the instance is stated on
-    [thread_id_tu], which has only the move constructor and the destructor of
-    <<std::thread::id>>, and the types they need. *)
-Definition thread_id_tu : translation_unit :=
-  vm_computed_minimized inc_thread_cpp.source
-    ["std::thread::id::id(std::thread::id&&)"; "std::thread::id::~id()"]%cpp_name.
+(** The move constructor, and its use for copies through a temporary. *)
 
 Section thread_id_move.
   Context `{Σ : cpp_logic, σ : genv}.
@@ -330,13 +321,7 @@ Section thread_id_move.
   (** The move constructor copies the value, and the destructor only consumes
       it. Thus [go] does a copy through a temporary ([class.temporary]/3) in
       one goal. *)
-  #[global] Instance thread_id_nrvo_move :
-    NrvoMove thread_id_tu "std::thread::id"
-      "std::thread::id::id(std::thread::id&&)" "std::thread::id"
-      thread_id_move_ctor_spec thread_id_dtor_spec
-      (thread_idR 1$m) (thread_idR 1$m).
-  Proof.
-    split; go.
-  Qed.
+  cpp.nrvo_move "std::thread::id" prefix "thread_id_" from inc_thread_cpp.source
+    with (thread_idR 1$m).
 End thread_id_move.
 End thread_id_specs.

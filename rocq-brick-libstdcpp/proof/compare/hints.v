@@ -196,63 +196,17 @@ End with_cpp.
 (** <<return x;>> for a local [x] of a comparison category type, for example
     in a defaulted <<operator<=>>>: moving copies the value and the
     destructor only consumes it, so both executions of [wp_return_nrvo] end
-    in the same state.
-
-    An [NrvoMove] instance must be stated on a translation unit that is a
-    part of each client translation unit. [verify[...]] minimizes the
-    translation unit of the client: it keeps only the symbols that the
-    function uses and the types they need. Thus each instance is stated on a
-    translation unit that has only the move constructor and the destructor
-    of the class, and the types they need. *)
-Definition strong_ordering_tu : translation_unit :=
-  vm_computed_minimized inc_compare_cpp.source
-    ["std::strong_ordering::strong_ordering(std::strong_ordering&&)";
-     "std::strong_ordering::~strong_ordering()"]%cpp_name.
-Definition weak_ordering_tu : translation_unit :=
-  vm_computed_minimized inc_compare_cpp.source
-    ["std::weak_ordering::weak_ordering(std::weak_ordering&&)";
-     "std::weak_ordering::~weak_ordering()"]%cpp_name.
-Definition partial_ordering_tu : translation_unit :=
-  vm_computed_minimized inc_compare_cpp.source
-    ["std::partial_ordering::partial_ordering(std::partial_ordering&&)";
-     "std::partial_ordering::~partial_ordering()"]%cpp_name.
-Definition unspec_tu : translation_unit :=
-  vm_computed_minimized inc_compare_cpp.source
-    ["std::__cmp_cat::__unspec::__unspec(std::__cmp_cat::__unspec&&)";
-     "std::__cmp_cat::__unspec::~__unspec()"]%cpp_name.
+    in the same state. *)
 
 Section nrvo.
   Context `{Σ : cpp_logic, σ : genv}.
 
-  #[local] Ltac nrvo_move_tac tu :=
-    split; [intros; go|];
-    intros v addr Q; iIntros "(#D & #M & R)";
-    iDestruct (observe [| tu ⊧ σ |] with "M") as "%";
-    rewrite -(interp_elim_delete _ None); iStopProof; go.
-
-  #[global] Instance strong_ordering_nrvo_move :
-    NrvoMove strong_ordering_tu "std::strong_ordering"
-      "std::strong_ordering::strong_ordering(std::strong_ordering&&)"
-      "std::strong_ordering"
-      std.compare.strong_ordering_move_ctor std.compare.strong_ordering_dtor
-      (std.compare.strong_orderingR 1$m) (std.compare.strong_orderingR 1$m).
-  Proof. nrvo_move_tac strong_ordering_tu. Qed.
-
-  #[global] Instance weak_ordering_nrvo_move :
-    NrvoMove weak_ordering_tu "std::weak_ordering"
-      "std::weak_ordering::weak_ordering(std::weak_ordering&&)"
-      "std::weak_ordering"
-      std.compare.weak_ordering_move_ctor std.compare.weak_ordering_dtor
-      (std.compare.weak_orderingR 1$m) (std.compare.weak_orderingR 1$m).
-  Proof. nrvo_move_tac weak_ordering_tu. Qed.
-
-  #[global] Instance partial_ordering_nrvo_move :
-    NrvoMove partial_ordering_tu "std::partial_ordering"
-      "std::partial_ordering::partial_ordering(std::partial_ordering&&)"
-      "std::partial_ordering"
-      std.compare.partial_ordering_move_ctor std.compare.partial_ordering_dtor
-      (std.compare.partial_orderingR 1$m) (std.compare.partial_orderingR 1$m).
-  Proof. nrvo_move_tac partial_ordering_tu. Qed.
+  cpp.nrvo_move "std::strong_ordering" prefix "strong_ordering_" from inc_compare_cpp.source
+    with (std.compare.strong_orderingR 1$m).
+  cpp.nrvo_move "std::weak_ordering" prefix "weak_ordering_" from inc_compare_cpp.source
+    with (std.compare.weak_orderingR 1$m).
+  cpp.nrvo_move "std::partial_ordering" prefix "partial_ordering_" from inc_compare_cpp.source
+    with (std.compare.partial_orderingR 1$m).
 
   (** [__unspec] has no data members, and its move constructor is trivial.
       The implementation can copy a by-value [__unspec] argument through this
@@ -261,12 +215,6 @@ Section nrvo.
     verify[ inc_compare_cpp.source ] std.compare.unspec_move_ctor.
   Proof. verify_spec; go. Qed.
 
-  #[global] Instance unspec_nrvo_move :
-    NrvoMove unspec_tu "std::__cmp_cat::__unspec"
-      "std::__cmp_cat::__unspec::__unspec(std::__cmp_cat::__unspec&&)"
-      "std::__cmp_cat::__unspec"
-      std.compare.unspec_move_ctor std.compare.unspec_dtor
-      (fun _ : unit => std.compare.unspecR 1$m)
-      (fun _ : unit => std.compare.unspecR 1$m).
-  Proof. nrvo_move_tac unspec_tu. Qed.
+  cpp.nrvo_move "std::__cmp_cat::__unspec" prefix "unspec_" from inc_compare_cpp.source
+    with (std.compare.unspecR 1$m).
 End nrvo.
