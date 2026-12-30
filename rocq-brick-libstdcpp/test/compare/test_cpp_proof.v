@@ -157,11 +157,21 @@ Section with_cpp.
     Definition floating_box_dtor_B := [LINK source] floating_box_dtor_ok.
     #[local] Hint Resolve floating_box_dtor_B : sl_opacity.
 
+    (** The loads can change the bits of a NaN ([float_result]), but a comparison
+        does not depend on these bits. *)
+    #[local] Ltac undo_float_loads :=
+      match goal with
+      | Ha : float_result (Vfloat _ ?a) (Vfloat _ ?a'),
+        Hb : float_result (Vfloat _ ?b) (Vfloat _ ?b') |- context [float_value.value_compare ?a' ?b'] =>
+        rewrite (float_result_compare a a' b b' Ha Hb)
+      end.
+
     Lemma floating_box_eq_ok :
       verify[ source ] floating_box_eq.
     Proof using MOD.
       verify_spec.
       go.
+      rewrite /float_value.eqb. undo_float_loads. go.
     Qed.
     Definition floating_box_eq_B := [LINK source] floating_box_eq_ok.
     #[local] Hint Resolve floating_box_eq_B : sl_opacity.
@@ -170,7 +180,13 @@ Section with_cpp.
       verify[ source ] floating_box_spaceship.
     Proof using MOD.
       verify_spec; go.
-      destruct float_value.value_compare as [[]|] eqn:Hx; go.
+      destruct float_value.value_compare as [[]|] eqn:Hx.
+      all: match goal with
+        | Ha : float_result (Vfloat _ ?a) (Vfloat _ ?a'),
+          Hb : float_result (Vfloat _ ?b) (Vfloat _ ?b') |- _ =>
+          have Hcmp := eq_trans (eq_sym (float_result_compare a a' b b' Ha Hb)) Hx
+        end.
+      all: rewrite /floating_box_compare ?Hcmp; go.
     Qed.
     Definition floating_box_spaceship_B := [LINK source] floating_box_spaceship_ok.
     #[local] Hint Resolve floating_box_spaceship_B : sl_opacity.
@@ -189,6 +205,13 @@ Section with_cpp.
     Proof using MOD.
       verify_spec.
       go.
+      (* The load of [nan] gives some NaN, which is unordered. *)
+      match goal with H : float_result _ (Vfloat _ ?x) |- _ =>
+        have Hx : float_value.is_nan x = true := float_result_is_nan _ _ H;
+        have Hcmp y : float_value.value_compare x y = None
+          by (apply float_value.value_compare_nan; rewrite Hx)
+      end.
+      rewrite !Hcmp. go.
     Qed.
     Definition test_floating_spaceship_B := [LINK source] test_floating_spaceship_ok.
     #[local] Hint Resolve test_floating_spaceship_B : sl_opacity.
