@@ -29,6 +29,21 @@ Parameter basic_stringR :
     BS.t :=
   {| default_val := BS.EmptyString |}.
 
+(** [cpp.class] uses this instance to find the model and the [Rep] of a
+    <<std::string>> field. *)
+#[global] Instance basic_string_BundledRep `{Σ : cpp_logic} {σ : genv} :
+  BundledRep
+    "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"%cpp_type
+    BS.t :=
+  {| objR := basic_stringR "char" |}.
+
+(** [cpp.spec ... default] uses this instance to specify <<std::string>>
+    parameters and results. *)
+#[global] Instance basic_string_RepFor `{Σ : cpp_logic} {σ : genv} :
+  rep.RepFor.DefaultRep
+    "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"
+    (basic_stringR "char") := {}.
+
 Definition basic_string_tu : translation_unit :=
   vm_computed_minimized source
     ["std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"%cpp_name].
@@ -36,7 +51,12 @@ Definition basic_string_tu : translation_unit :=
 Section with_cpp.
   Context `{Σ : cpp_logic, σ : genv}.
 
-  #[only(type_ptr="std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>",cfracsplittable)] derive basic_stringR.
+  #[only(cfracsplittable)] derive basic_stringR.
+
+  (** Only for <<char>>: [derive] would state this type for each [value_type]. *)
+  #[global] Declare Instance basic_stringR_type_ptr :
+    Typed2 "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"
+      (basic_stringR "char").
 
   #[global] Instance: Cbn (Learn (learn_eq ==> any ==> learn_eq ==> learn_hints.fin) basic_stringR) := ltac:(solve_learnable).
 
