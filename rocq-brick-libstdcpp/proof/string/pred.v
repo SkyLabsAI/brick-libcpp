@@ -51,7 +51,12 @@ Definition basic_string_tu : translation_unit :=
 Section with_cpp.
   Context `{Σ : cpp_logic, σ : genv}.
 
-  #[only(type_ptr="std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>",cfracsplittable)] derive basic_stringR.
+  #[only(cfracsplittable)] derive basic_stringR.
+
+  (** Only for <<char>>: [derive] would state this type for each [value_type]. *)
+  #[global] Declare Instance basic_stringR_type_ptr :
+    Typed2 "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"
+      (basic_stringR "char").
 
   #[global] Instance: Cbn (Learn (learn_eq ==> any ==> learn_eq ==> learn_hints.fin) basic_stringR) := ltac:(solve_learnable).
 

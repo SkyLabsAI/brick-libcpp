@@ -23,6 +23,14 @@ Section with_cpp.
      structR "WithString" q)%I.
   Proof. intros. by rewrite WithString.R.unlock. Qed.
 
+  (* Only the rep of a [char] string gives the type <<std::string>>. *)
+  #[local] Abbreviation string_name :=
+    "std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>"%cpp_name.
+  Goal Typed2 string_name (basic_stringR "char").
+  Proof. apply _. Qed.
+  Goal Typed2 string_name (basic_stringR "wchar_t").
+  Proof. Fail apply _. Abort.
+
   (* [RepFor] gives a default spec to the functions that take a string. *)
   cpp.spec "read_str(const std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>&)"
     from source as read_str_spec default.
