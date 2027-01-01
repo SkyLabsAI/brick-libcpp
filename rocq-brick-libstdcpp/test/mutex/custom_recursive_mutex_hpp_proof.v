@@ -594,7 +594,7 @@ Module custom_recursive_mutex.
     Qed.
 
     Local Lemma id_dtor_ok : verify[source] thread_id_specs.thread_id_dtor_spec.
-    Proof using MOD. verify_spec. rewrite thread_id_specs.thread_idR.unlock. go. Qed.
+    Proof using MOD. verify_spec. go. Qed.
 
     (** Only the out-of-line hash primitive and native-ID call remain library
         premises for thread IDs. The hash wrappers and destructors are proved
