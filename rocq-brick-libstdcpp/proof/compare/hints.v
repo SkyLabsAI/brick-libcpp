@@ -127,7 +127,7 @@ Section with_cpp.
     (* Ensure the [wp_init_binop_spaceship] desugaring is valid here.
     The [Econstructor] typechecker is currently trivial, but this will be fixed. *)
     Definition wp_init_binop_spaceship_stdlib_hint_typecheck ty te1 cls :=
-      let ctor := cls .:: Nctor [Tref $ Tconst $ Tnamed cls] in
+      let ctor := Nfunction (cls .:: Nctor) (signature.plain [Tref $ Tconst $ Tnamed cls]) in
       let res_to_type := fun res_name =>
         let arg := Eglobal (cls .:: Nid res_name) (Tconst (Tnamed cls)) in
         decltype.of_expr (Econstructor ctor [arg] ty) in

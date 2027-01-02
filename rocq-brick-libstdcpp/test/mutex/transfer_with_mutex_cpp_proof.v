@@ -102,15 +102,15 @@ Proof. rewrite /from_namespace /to_namespace. solve_ndisj. Qed.
 Definition outer_lambda : name :=
   Nscoped "transfer(C&, C&, unsigned long)" (Nanon 0).
 Definition lambda_call (cl : name) : name :=
-  Nscoped cl (Nop function_qualifiers.Nc OOCall [Tref Tulong]).
+  Nfunction (Nscoped cl (Nop OOCall)) (signature.qual function_qualifiers.Nc [Tref Tulong]).
 Definition inner_lambda : name := Nscoped (lambda_call outer_lambda) (Nanon 0).
 Definition account_call (cl : name) : name :=
-  Ninst (Nscoped "C" (Nfunction function_qualifiers.N "call" [Tnamed cl]))
+  Ninst "template <class> C::call($0) -> void"
     [Atype (Tnamed cl)].
 
 (** The move constructors of the two closure types. *)
 Definition closure_move_ctor (cl : name) : name :=
-  Nscoped cl (Nctor [Trv_ref (Tnamed cl)]).
+  Nfunction (Nscoped cl Nctor) (signature.plain [Trv_ref (Tnamed cl)]).
 
 (** The state of the two closure objects. Each capture is a reference. Thus
     the state is the address of each object that a capture refers to. *)
