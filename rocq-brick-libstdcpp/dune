@@ -3,6 +3,7 @@
 
 (rule
  (target cpp_environment)
+ (enabled_if (<> %{env:CPP2V_LOCAL_IMAGE=n} y))
  (deps
   (universe)
   (env_var CPP2V_DOCKER_ENABLED)
@@ -21,6 +22,18 @@
    --platform
    linux/amd64
    --opam)))
+
+(rule
+ (target cpp_environment)
+ (enabled_if (= %{env:CPP2V_LOCAL_IMAGE=n} y))
+ (deps
+  (universe)
+  (env_var CPP2V_DOCKER_USER))
+ (action
+  (setenv CPP2V_DOCKER_ENABLED y
+   (run %{bin:cpp2v-toolchain} configure --output %{target}
+    --image %{read-lines:../../../fmdeps/BRiCk/rocq-skylabs-cpp2v/cpp2v-local-image.id}
+    --platform linux/amd64))))
 
 (env
  (sl_timing
