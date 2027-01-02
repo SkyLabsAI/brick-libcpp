@@ -507,39 +507,14 @@ Section clients.
   Lemma inner_move_ctor_ok : verify[source] inner_move_ctor_spec.
   Proof. verify_spec; go. Qed.
 
-  (** [verify[...]] minimizes the translation unit of the client: it keeps
-      only the symbols that the function uses and the types they need. Thus
-      each [NrvoMove] instance is stated on a translation unit that has only
-      the move constructor and the destructor of the closure type, and the
-      types they need. *)
-  Definition outer_closure_tu : translation_unit :=
-    vm_computed_minimized source
-      [closure_move_ctor outer_lambda;
-       Nscoped outer_lambda Ndtor].
-  Definition inner_closure_tu : translation_unit :=
-    vm_computed_minimized source
-      [closure_move_ctor inner_lambda;
-       Nscoped inner_lambda Ndtor].
-
   Section closure_copy.
     (** The move constructor keeps the source, and the destructor is inlined
         ([emp] is its specification). Thus [go] does a copy through a
         temporary ([class.temporary]/3) in one goal. *)
-    #[global] Instance outer_closure_nrvo_move `{MOD : outer_closure_tu ⊧ σ} :
-      NrvoMove outer_closure_tu (Tnamed outer_lambda)
-        (closure_move_ctor outer_lambda)
-        (Tnamed outer_lambda) outer_move_ctor_spec emp
-        (fun st : ptr * ptr => outer_closureR st.1 st.2)
-        (fun st : ptr * ptr => outer_closureR st.1 st.2).
-    Proof. split; go. Qed.
-
-    #[global] Instance inner_closure_nrvo_move `{MOD : inner_closure_tu ⊧ σ} :
-      NrvoMove inner_closure_tu (Tnamed inner_lambda)
-        (closure_move_ctor inner_lambda)
-        (Tnamed inner_lambda) inner_move_ctor_spec emp
-        (fun st : ptr * ptr => inner_closureR st.1 st.2)
-        (fun st : ptr * ptr => inner_closureR st.1 st.2).
-    Proof. split; go. Qed.
+    cpp.transparent_copies (outer_lambda) prefix "outer_closure_" from source
+      with (fun st : ptr * ptr => outer_closureR st.1 st.2) skip copy no_spec.
+    cpp.transparent_copies (inner_lambda) prefix "inner_closure_" from source
+      with (fun st : ptr * ptr => inner_closureR st.1 st.2) skip copy no_spec.
   End closure_copy.
 
   (* transfer balance with sequential ownership of the balances *)

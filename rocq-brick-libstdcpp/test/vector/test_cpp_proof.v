@@ -222,41 +222,11 @@ Section with_cpp.
 
     (* [std::find] and [erase] take the iterators by value, and the
        implementation can copy them ([class.temporary]/3). These instances let
-       [go] do each copy with the iterator's move constructor, in one goal.
-       [verify[...]] minimizes the translation unit of each function, thus an
-       instance on [source] does not apply in it. Each instance is stated on a
-       translation unit that has only the move constructor and the destructor
-       of the iterator, and the types they need. *)
-    Definition iter_tu : translation_unit :=
-      vm_computed_minimized source
-        [Nscoped (std.vector.iterator.N_base false "int" alloc_int)
-           (Nctor [Trv_ref (std.vector.iterator.T "int")]);
-         Nscoped (std.vector.iterator.N_base false "int" alloc_int) Ndtor].
-    Definition const_iter_tu : translation_unit :=
-      vm_computed_minimized source
-        [Nscoped (std.vector.iterator.N_base true "int" alloc_int)
-           (Nctor [Trv_ref (std.vector.iterator.T_const "int")]);
-         Nscoped (std.vector.iterator.N_base true "int" alloc_int) Ndtor].
-
-    #[local] Instance iter_nrvo_move :
-      NrvoMove iter_tu (std.vector.iterator.T "int")
-        "__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int>>>::__normal_iterator(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int>>>&&)"
-        (std.vector.iterator.T "int")
-        (std.vector.iterator.iter_move_ctor false "int" alloc_int)
-        (std.vector.iterator.iter_dtor false "int" alloc_int)
-        (fun st : ptr * Z => std.vector.iterator.R "int" 1$m st.1 st.2)
-        (fun st : ptr * Z => std.vector.iterator.R "int" 1$m st.1 st.2).
-    Proof using MOD. split; go. Qed.
-
-    #[local] Instance const_iter_nrvo_move :
-      NrvoMove const_iter_tu (std.vector.iterator.T_const "int")
-        "__gnu_cxx::__normal_iterator<const int*, std::vector<int, std::allocator<int>>>::__normal_iterator(__gnu_cxx::__normal_iterator<const int*, std::vector<int, std::allocator<int>>>&&)"
-        (std.vector.iterator.T_const "int")
-        (std.vector.iterator.iter_move_ctor true "int" alloc_int)
-        (std.vector.iterator.iter_dtor true "int" alloc_int)
-        (fun st : ptr * Z => std.vector.iterator.R_const "int" 1$m st.1 st.2)
-        (fun st : ptr * Z => std.vector.iterator.R_const "int" 1$m st.1 st.2).
-    Proof using MOD. split; go. Qed.
+       [go] do each copy with the iterator's move constructor, in one goal. *)
+    #[local] cpp.transparent_copies (std.vector.iterator.N_base false "int" alloc_int) prefix "iter_" from source
+      with (fun q (st : ptr * Z) => std.vector.iterator.R "int" q st.1 st.2).
+    #[local] cpp.transparent_copies (std.vector.iterator.N_base true "int" alloc_int) prefix "const_iter_" from source
+      with (fun q (st : ptr * Z) => std.vector.iterator.R_const "int" q st.1 st.2).
 
     Lemma test_int_iter_ok : verify[ source ] test_int_iter.
     Proof using MOD.
