@@ -33,7 +33,7 @@
   (setenv CPP2V_DOCKER_ENABLED y
    (run %{bin:cpp2v-toolchain} configure --output %{target}
     --image %{read-lines:../../../fmdeps/BRiCk/rocq-skylabs-cpp2v/cpp2v-local-image.id}
-    --platform linux/amd64 --opam))))
+    --platform linux/amd64))))
 
 (env
  (sl_timing
