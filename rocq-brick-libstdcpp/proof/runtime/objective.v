@@ -65,7 +65,10 @@ Section derived_local_withR.
 
   #[global] Instance type_ptrR_pd_local_obj ty :
     LocalWithR procTI (type_ptrR ty).
-  Proof. rewrite type_ptrR_eq /type_ptrR_def. apply _. Qed.
+  Proof.
+    rewrite LocalWithR_iff_LocalWith_at => p.
+    rewrite _at_type_ptrR; apply _.
+  Qed.
 
   (** TODO: allow references to list in assumptions:
       << (∀ i x, xs !! i = Some x -> LocalWithR procTI (Rs x)) >>
