@@ -333,19 +333,33 @@ Section with_cpp.
     Definition main_B := [LINK source] main_ok.
     #[local] Hint Resolve main_B : sl_opacity.
 
+    #[local] Abbreviation iter_specs c ty a :=
+      (std.vector.iterator.specs
+         {%cpp_name[source] (std.vector.iterator.eq_query c ty a)} c ty a)
+      (c in scope bool_scope, ty in scope cpp_type_scope, a in scope cpp_type_scope, only parsing).
+
+    Definition iter_to_const_name : name.
+    Proof.
+      let result := eval vm_compute in
+        (matcher.find_symbol (matcher.FilterMatch (fun n =>
+          match n with
+          | Ninst (Nfunction (Nscoped cls Nctor) _) (Atype (Tptr Tint) :: _) =>
+              bool_decide (cls = std.vector.iterator.N_const "int")
+          | _ => false
+          end)) source) in
+      lazymatch result with | inr (?nm, _) => exact nm end.
+    Defined.
+
     (* glue all the proofs together *)
     Lemma specs_ok :
       denoteModule source **
       ▷ ( std.vector.specs "Aggregate" alloc_agg **
           std.vector.specs "int" alloc_int **
           std.vector.specs "unsigned" alloc_uint **
-          std.vector.iterator.specs true "unsigned" alloc_uint **
-          std.vector.iterator.specs false "int" alloc_int **
-          std.vector.iterator.specs true "int" alloc_int **
-          (* The proofs use one of these two, as the libstdc++ version
-             requires; see [iter_to_const]. *)
-          std.vector.iterator.iter_to_const (targs := [Atype Tvoid]) "int" alloc_int **
-          std.vector.iterator.iter_to_const (targs := []) "int" alloc_int **
+          iter_specs true "unsigned" alloc_uint **
+          iter_specs false "int" alloc_int **
+          iter_specs true "int" alloc_int **
+          std.vector.iterator.iter_to_const (nm := iter_to_const_name) "int" alloc_int **
           std.find_spec (std.vector.iterator.T "int") "int" source **
           std.allocator.specs "int" **
           std.cassert.specs)

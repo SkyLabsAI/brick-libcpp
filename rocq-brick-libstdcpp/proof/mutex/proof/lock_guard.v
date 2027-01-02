@@ -25,8 +25,8 @@ Definition lock_guard_ctor_template : Ctor.
 Proof.
   let c := eval vm_compute in
     (meta__source.(skylabs.lang.cpp.syntax.templates.msymbols) !!
-      (("std::lock_guard" .<< Atype (Tparam "_Mutex") >>) .::
-        Nctor [Tref (Tparam "_Mutex")])) in
+      (Nfunction (("std::lock_guard" .<< Atype (Tparam "_Mutex") >>) .:: Nctor)
+        (signature.plain [Tref (Tparam "_Mutex")]))) in
   lazymatch c with
   | Some (mcore.Template _ (Oconstructor ?ctor)) => exact ctor
   end.
@@ -40,11 +40,11 @@ Definition lock_guard_ctor_subst (mutex : name) : subst.subst.t :=
             (head es)]}
      &: subst.subst._resolved_member_type .=
        {[(Tnamed mutex, Nlocal (Nid "lock")) :=
-          Tnamed (mutex .:: Nfunction function_qualifiers.N "lock" [])]}
+          Tnamed (Nfunction (mutex .:: Nid "lock") (signature.plain []))]}
      &: subst.subst._resolved_call .=
-       {[(mutex .:: Nfunction function_qualifiers.N "lock" [], []) :=
+       {[(Nfunction (mutex .:: Nid "lock") (signature.plain []), []) :=
           fun es => Emember_call false
-            (inl (mutex .:: Nfunction function_qualifiers.N "lock" [],
+            (inl (Nfunction (mutex .:: Nid "lock") (signature.plain []),
               Direct, "void()"%cpp_type))
             (Emember true (Ethis (Tptr (Tnamed (lock_guard_name mutex))))
               (Nid "_M_device") false (Tref (Tnamed mutex))) es]})%lens.
@@ -102,7 +102,7 @@ Section with_cpp.
   Context `{!BasicLockable (Tnamed mutex) mutexR}.
 
   Definition inner_lock_spec : mpred :=
-    specify.exact.method (mutex .:: Nfunction function_qualifiers.N "lock" [])
+    specify.exact.method (Nfunction (mutex .:: Nid "lock") (signature.plain []))
       function_qualifiers.N Tvoid [] (lock_basic_lockable (Tnamed mutex) mutexR).
   #[local] Hint Opaque inner_lock_spec : sl_opacity.
 
@@ -111,7 +111,7 @@ Section with_cpp.
   (* Assume the specific instantiation of lock_guard for some given mutex code
    exists. *)
   Hypothesis Hcode :
-    genv_tu.find_code (lock_guard_name mutex .:: Nctor [Tref (Tnamed mutex)]) tu =
+    genv_tu.find_code (Nfunction (lock_guard_name mutex .:: Nctor) (signature.plain [Tref (Tnamed mutex)])) tu =
     Some (genv_tu.CTctor (inl (lock_guard_struct mutex sz al)) (lock_guard_ctor mutex)).
 
   (* Verification of lock_guard.ctor_spec against the template code (Hcode). *)
@@ -183,11 +183,11 @@ Definition lock_guard_dtor_subst (mutex : name) : subst.subst.t :=
   (∅ &: subst.subst._type_param .= {["_Mutex"%pstring := Tnamed mutex]}
      &: subst.subst._resolved_member_type .=
        {[(Tnamed mutex, Nlocal (Nid "unlock")) :=
-          Tnamed (mutex .:: Nfunction function_qualifiers.N "unlock" [])]}
+          Tnamed (Nfunction (mutex .:: Nid "unlock") (signature.plain []))]}
      &: subst.subst._resolved_call .=
-       {[(mutex .:: Nfunction function_qualifiers.N "unlock" [], []) :=
+       {[(Nfunction (mutex .:: Nid "unlock") (signature.plain []), []) :=
           fun es => Emember_call false
-            (inl (mutex .:: Nfunction function_qualifiers.N "unlock" [],
+            (inl (Nfunction (mutex .:: Nid "unlock") (signature.plain []),
               Direct, "void()"%cpp_type))
             (Emember true (Ethis (Tptr (Tnamed (lock_guard_name mutex))))
               (Nid "_M_device") false (Tref (Tnamed mutex))) es]})%lens.
@@ -236,7 +236,7 @@ Section with_generic_dtor.
   Context {mutexT : Type} (mutexR : cQp.t -> mutexT -> Rep).
   Context `{!BasicLockable (Tnamed mutex) mutexR}.
   Definition inner_unlock_spec : mpred :=
-    specify.exact.method (mutex .:: Nfunction function_qualifiers.N "unlock" [])
+    specify.exact.method (Nfunction (mutex .:: Nid "unlock") (signature.plain []))
       function_qualifiers.N Tvoid [] (unlock_basic_lockable (Tnamed mutex) mutexR).
   #[local] Hint Opaque do_unlock : sl_opacity.
   #[local] Hint Opaque inner_unlock_spec : sl_opacity.

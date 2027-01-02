@@ -371,19 +371,10 @@ NES.Begin std.
         (** The converting constructor from <<iterator>> to <<const_iterator>>,
             a constructor template of <<__normal_iterator>> in libstdc++.
 
-            The template arguments of the constructor change with the
-            libstdc++ version. Before GCC 15, the constructor is
-            <<template<typename _Iter, typename = __convertible_from<_Iter>>>>,
-            thus its arguments are <<int*, void>> for a vector of <<int>>.
-            In GCC 15 with concepts (C++20), it is
-            <<template<typename _Iter> requires ...>>, thus its argument is
-            only <<int*>>. The implicit argument [targs] holds the template
-            arguments after the first: [[Atype Tvoid]] or [[]]. It is implicit
-            so that goals print the same with the two versions. *)
-        Definition iter_to_const {targs : list temp_arg} ty alloc_ty :=
+            GCC 15 uses a constraint in place of the second template parameter. *)
+        Definition iter_to_const {nm : name} ty alloc_ty :=
           let argty := Tref (Tconst (T_base false ty alloc_ty)) in
-          _global (Ninst (Nscoped (N_base true ty alloc_ty) (Nctor [argty]))
-                     (Atype (Tptr ty) :: targs))
+          _global nm
           |-> unmaterialized_specR (tCtor (N_base true ty alloc_ty) [argty]) (
             \this this
             \arg{otherp} "" (Vptr otherp)
@@ -392,12 +383,30 @@ NES.Begin std.
             \post this |-> R_base true ty alloc_ty 1$m basep i).
         #[global] Hint Opaque iter_to_const : sl_opacity.
         #[global] Arguments iter_to_const : simpl never.
-        Definition iter_to_const_SpecFor := RegisterSpec (@iter_to_const).
-        #[global] Existing Instance iter_to_const_SpecFor.
+        #[local] Abbreviation converting_ctor ty alloc_ty kinds targs :=
+          (Ninst (Nfunction (Nscoped (N_base true ty alloc_ty) Nctor)
+            (let iter := Tnamed (Ninst "__gnu_cxx::__normal_iterator"
+                           [Atype (Tparam "0"); Atype (vector.T ty alloc_ty)]) in
+             Signature [Tref (Tconst iter)] Ar_Definite function_qualifiers.N (SigTemplate None kinds)))
+            (Atype (Tptr ty) :: targs)).
+        Definition iter_to_const_SpecFor := RegisterSpec
+          (fun ty a => iter_to_const
+            (nm := converting_ctor ty a [Ktype; Ktype] [Atype Tvoid]) ty a).
+        Definition iter_to_const_constrained_SpecFor := RegisterSpec
+          (fun ty a key => iter_to_const
+            (nm := Nkeyed (converting_ctor ty a [Ktype] []) key) ty a).
+        #[global] Existing Instances iter_to_const_SpecFor iter_to_const_constrained_SpecFor.
 
-        Definition iter_op_eq const ty alloc_ty :=
-          specify.template.static_op NS OOEqualEqual
-              [Atype (Tptr (Tconst_if const ty)); Atype (vector.T ty alloc_ty)]
+        #[local] Abbreviation comparison op const ty alloc_ty :=
+          (Ninst (Nfunction (Nscoped NS (Nop op))
+            (let iter := Tnamed (Ninst "__gnu_cxx::__normal_iterator"
+                           [Atype (Tparam "0"); Atype (Tparam "1")]) in
+             Signature [Tref (Tconst iter); Tref (Tconst iter)] Ar_Definite
+               function_qualifiers.N (SigTemplate (Some Tbool) [Ktype; Ktype])))
+            [Atype (Tptr (Tconst_if const ty)); Atype (vector.T ty alloc_ty)]).
+
+        Definition iter_op_eq {nm : name} const ty alloc_ty :=
+          specify.exact.func nm
               Tbool  [Tref (Tconst (T_base const ty alloc_ty)); Tref (Tconst (T_base const ty alloc_ty))] $
             \arg{firstp}  "first"  (Vptr firstp)
             \arg{secondp} "second" (Vptr secondp)
@@ -407,12 +416,14 @@ NES.Begin std.
             \post[Vbool (bool_decide (i = j))] emp.
         #[global] Hint Opaque iter_op_eq : sl_opacity.
         #[global] Arguments iter_op_eq : simpl never.
-        Definition iter_op_eq_SpecFor := RegisterSpec iter_op_eq.
-        #[global] Existing Instance iter_op_eq_SpecFor.
+        Definition iter_op_eq_SpecFor := RegisterSpec
+          (fun c ty a => iter_op_eq (nm := comparison OOEqualEqual c ty a) c ty a).
+        Definition iter_op_eq_constrained_SpecFor := RegisterSpec
+          (fun c ty a key => iter_op_eq (nm := Nkeyed (comparison OOEqualEqual c ty a) key) c ty a).
+        #[global] Existing Instances iter_op_eq_SpecFor iter_op_eq_constrained_SpecFor.
 
         Definition iter_op_ne const ty alloc_ty :=
-          specify.template.static_op NS OOExclaimEqual
-              [Atype (Tptr (Tconst_if const ty)); Atype (vector.T ty alloc_ty)]
+          specify.exact.func (comparison OOExclaimEqual const ty alloc_ty)
               Tbool  [Tref (Tconst (T_base const ty alloc_ty)); Tref (Tconst (T_base const ty alloc_ty))] $
             \arg{firstp}  "first"  (Vptr firstp)
             \arg{secondp} "second" (Vptr secondp)
@@ -425,7 +436,11 @@ NES.Begin std.
         Definition iter_op_ne_SpecFor := RegisterSpec iter_op_ne.
         #[global] Existing Instance iter_op_ne_SpecFor.
 
-        Definition specs const ty alloc_ty :=
+        Definition eq_query const ty alloc_ty :=
+          let arg := Tref (Tconst (T_base const ty alloc_ty)) in
+          short_name (comparison OOEqualEqual const ty alloc_ty) [arg; arg].
+
+        Definition specs (eq_name : name) const ty alloc_ty :=
           iter_default_ctor const ty alloc_ty **
           iter_copy_ctor const ty alloc_ty **
           iter_move_ctor const ty alloc_ty **
@@ -435,7 +450,7 @@ NES.Begin std.
           iter_op_post_inc const ty alloc_ty **
           iter_op_pre_inc const ty alloc_ty **
           iter_op_plus const ty alloc_ty **
-          iter_op_eq const ty alloc_ty **
+          iter_op_eq (nm := eq_name) const ty alloc_ty **
           iter_op_ne const ty alloc_ty.
         #[global] Hint Opaque specs : typeclass_instances sl_opacity.
         #[only(knowledge)] derive specs.
