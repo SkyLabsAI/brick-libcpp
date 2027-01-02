@@ -284,7 +284,6 @@ Section with_cpp.
     Proof using MOD.
       verify_spec.
       go.
-      iExists (). iFrame. iIntros "?". go.
     Qed.
     Definition test_alloc_ctor_B := [LINK source] test_alloc_ctor_ok.
     #[local] Hint Resolve test_alloc_ctor_B : sl_opacity.
